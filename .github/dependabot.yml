@@ -49,7 +49,7 @@ updates:
       # docs/quality-checks.md「3 を等値ではなく片側にする理由」）。
       # 型が先行する PR が来たら単独でマージせず、mise.toml の node 更新を同じ PR に足す。
       # @voidzero-dev/vite-plus-core は ignore する。package.json の `vite` はこのパッケージへの
-      # エイリアス（npm:@voidzero-dev/vite-plus-core@<mise.toml の viteplus と同一版>）。
+      # エイリアス（npm:@voidzero-dev/vite-plus-core@<mise.toml の viteplus が要求する版>）。
       # Dependabot がエイリアスをどう扱うかは版・experiment 依存で、実測していない。
       # 一次情報（dependabot-core の npm_and_yarn/lib/dependabot/npm_and_yarn/file_parser.rb）:
       #   - 既定経路では `ignore_requirement?` が `npm:` で始まる requirement を落とすため、

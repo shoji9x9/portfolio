@@ -155,16 +155,20 @@ Issue に出す。採否の判断は上の経緯を踏まえ、Dependabot の対
 ## vite は Vite+ core のエイリアスで管理する
 
 `package.json` の `vite` は上流 vite ではなく **Vite+ core のエイリアス**で、版は `mise.toml` の
-`viteplus` と完全一致させる（範囲指定にしない）。
+`viteplus`（vp CLI）が**要求する core の版**と完全一致させる（範囲指定にしない）。
 
 ```json
-"vite": "npm:@voidzero-dev/vite-plus-core@1.6.0"
+"vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001"
 ```
+
+要求する版は、CLI 自身の `package.json`（npm パッケージ `vite-plus`）の `dependencies.vite` に書かれている。
+viteplus 1.6.0 までは CLI と core が同じ版（CLI 1.6.0 → core 1.6.0）だったが、**1.7.0 から切り離された**
+（下の「CLI と core の版の対応」）。
 
 ### なぜ必要か
 
 viteplus 0.3.1 以降、`vp dev` / `vp build` / `vp preview` / `vp pack` は `node_modules/vite` が
-`@voidzero-dev/vite-plus-core@<CLI と同一版>` であることを name / version の厳密一致で要求し、上流 vite が
+`@voidzero-dev/vite-plus-core@<CLI が要求する版>` であることを name / version の厳密一致で要求し、上流 vite が
 入っていると起動前に失敗する（`packages/cli/src/resolve-core.ts`。PR voidzero-dev/vite-plus#2617）。
 狙いは vite ランタイムの同一性（RFC `vite-core-module-identity`）で、上流はこれを 0.3.1 の
 「TanStack Start の 404 修正」としてのみ告知し、破壊的変更には挙げていない。0.3.2 / 0.3.3 も main の
@@ -193,58 +197,74 @@ viteplus 0.3.1 以降、`vp dev` / `vp build` / `vp preview` / `vp pack` は `no
 
 失敗はいずれも起動前で、ずれの向き（CLI だけ上げた・エイリアスだけ上げた）を問わず落ちる。
 文言の末尾には CLI 1.0.0 / 0.3.3 とも ``Run `vp migrate` to align the Vite alias, then run `vp install`.``
-が付く。このリポジトリーでは下の手順（lockstep）で両方を同じ版へ揃えて直す（`vp migrate` がここで
+が付く。このリポジトリーでは下の手順（lockstep）で両方を揃えて直す（`vp migrate` がここで
 何を書き換えるかは未確認）。
+
+### CLI と core の版の対応
+
+viteplus 1.7.0 から、CLI と core の版が別系統になった。core は同梱する vite の版に合わせた番号
+（`8.3.8000` など）で公開され、`@voidzero-dev/vite-plus-core` には 1.7.0 / 1.8.0 が存在しない。
+
+| viteplus（CLI） | CLI の `dependencies.vite`                  |
+| --------------- | ------------------------------------------- |
+| 1.6.0           | `npm:@voidzero-dev/vite-plus-core@1.6.0`    |
+| 1.7.0           | `npm:@voidzero-dev/vite-plus-core@8.3.8000` |
+
+境界の 2 行だけを記録する。他の版の対応は `pnpm view vite-plus@<版> dependencies.vite` で引ける
+（2026-12-07 に確認）。
+
+`vp build` の厳密一致が要求するのは、この `dependencies.vite` の版だった。実測（2026-12-07、Issue #226。
+node 26.14.0・pnpm 12.25.1・viteplus 1.8.0。本体を複製した一時ディレクトリーで `vite` だけを変えて
+`pnpm install` → `pnpm run build`）:
+
+| `package.json` の `vite`                    | `pnpm install`                            | `vp build`                                                                                             |
+| ------------------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `npm:@voidzero-dev/vite-plus-core@8.3.8001` | 成功（supply-chain ポリシーの検査も通過） | 成功                                                                                                   |
+| `npm:@voidzero-dev/vite-plus-core@1.6.0`    | 成功                                      | 失敗（`Expected @voidzero-dev/vite-plus-core@8.3.8001, but found @voidzero-dev/vite-plus-core@1.6.0`） |
+
+PR #220 で 1.7.0 を見送った理由（依存の `tsrs@7.1.0-beta.tsrs2` が trust policy で拒否された）は、`tsrs` が
+CLI 側（`vite-plus`）の依存でプロジェクトには入らないため、1.8.0 では当たらなかった（lockfile に `tsrs` は無い）。
 
 エイリアス先は MIT で、`pnpm audit signatures` と `license:check` も通る。
 
 ### 上げるときの手順（lockstep）
 
 1. `mise upgrade viteplus --bump` → `mise install`（`mise.lock` を追従させる）
-2. `package.json` の `vite` のエイリアス版を同じ版へ書き換える → `pnpm install`
+2. `pnpm check:tool-version` を実行し、表示される「CLI が要求する」値へ `package.json` の `vite` を
+   書き換える → `pnpm install`
 3. 両方を同じコミットに含める
 
-ずれた組み合わせは `pnpm check:tool-version`（pre-commit と CI）が版の比較で先に落とし、CI の Build（`vp build`）も上の厳密一致で必ず落とす。更新通知は
+ずれた組み合わせは `pnpm check:tool-version`（pre-commit と CI）が先に落とす。この検査は、mise が導入した CLI の
+`package.json`（`mise where viteplus` 配下の `node_modules/vite-plus/package.json`）の `dependencies.vite` と
+`package.json` の `vite` を等値で比べる（[quality-checks.md](quality-checks.md)「mise 管理ツールと package.json の
+版の一致検査」）。CI の Build（`vp build`）も上の厳密一致で必ず落とす。更新通知は
 `outdated.yml`（mise の `viteplus`）が担い、Issue 本文が `vite` のエイリアスを対で上げるよう促す。
 Dependabot 側は `@voidzero-dev/vite-plus-core` を ignore してあるが、既定経路では
 エイリアス依存そのものが拾われないため、この ignore は実名へ解く経路が有効になった場合の保険である
 （一次情報は [dependabot.yml](../.github/dependabot.yml) のコメント、構図は上流
 [voidzero-dev/vite-plus#2356](https://github.com/voidzero-dev/vite-plus/issues/2356)）。
 
-### peer 範囲を許可している理由
+### peer 範囲の許可を外した経緯
 
-エイリアス先の版は Vite+ の版（1.0.0 など）なので、`vite: ^8.0.0` 等を要求する peer
-（@vitejs/plugin-react / @rolldown/plugin-babel / @tailwindcss/vite / vitest / @vitest/mocker の 5 件）は
-構造上満たせない。実際の互換性は Vite+ が同梱する vite の版が担保するため、`pnpm-workspace.yaml` の
-`peerDependencyRules.allowedVersions` で許可する。
+viteplus 1.6.0 までは、エイリアス先の版が Vite+ の版（1.6.0 など）で、`vite: ^8.0.0` 等を要求する peer
+（@vitejs/plugin-react / @rolldown/plugin-babel / @tailwindcss/vite / vitest / @vitest/mocker の 5 件）を
+構造上満たせなかった。そのため `pnpm-workspace.yaml` の `peerDependencyRules.allowedVersions` で、
+要求元ごと（`<要求元>>vite`）に許可していた（実測 2026-09-21・pnpm 11.26.0）。
 
-許可は `vite: "*"`（peer 名だけ）ではなく **要求元ごと**（`<要求元>>vite`）に書く。peer 名だけだと
-今後追加するパッケージの vite peer 不一致まで黙って通り、判断の機会が消える。要求元を列挙しておけば
-未登録のパッケージが入ったときだけ警告が出る。
+1.7.0 から core の版が vite 8 系の番号（`8.3.8001` など）になり、この peer 範囲を満たすようになったので、
+許可を外した。以後は vite の peer 不一致を CI の `pnpm peers check`（`ci.yml` の `check` ジョブ）がそのまま落とす
+（`pnpm install` は unmet peer でも exit 0 のため、これが無いと不一致が CI を素通りする）。
 
-```yaml
-peerDependencyRules:
-  allowedVersions:
-    "@rolldown/plugin-babel>vite": "*"
-    "@tailwindcss/vite>vite": "*"
-    "@vitejs/plugin-react>vite": "*"
-    "@vitest/mocker>vite": "*"
-    "vitest>vite": "*"
-```
+実測（2026-12-07、Issue #226。本体を複製した一時ディレクトリーで `peerDependencyRules` を削除し、
+`pnpm install` → `pnpm peers check`）:
 
-実測（2026-09-21・pnpm 11.26.0・同一 node_modules）:
+| 状態                                              | `pnpm peers check`                       |
+| ------------------------------------------------- | ---------------------------------------- |
+| core 8.3.8001（pnpm 12.25.1）・許可なし           | clean（exit 0）                          |
+| core 1.6.0（main の状態・pnpm 12.22.0）・許可なし | 上記 5 件の unmet peer で exit 1（対照） |
 
-| `allowedVersions`       | `pnpm peers check`                                              |
-| ----------------------- | --------------------------------------------------------------- |
-| なし                    | 上記 5 件の unmet peer 警告                                     |
-| `vite: "*"`             | clean                                                           |
-| 上記 5 件（要求元ごと） | clean                                                           |
-| 上記から 1 件抜く       | `unmet peer vite / Installed: 0.3.1 / Wanted: ^8.0.0` で exit 1 |
-
-最後の行が故障注入で、この指標が「未登録の要求元」を実際に落とせることの確認。判定を CI へ効かせるため
-`pnpm peers check` を `ci.yml` の `check` ジョブに入れている（`pnpm install` は unmet peer でも exit 0 の
-ため、これが無いと許可漏れが CI を素通りする）。対象を増やすときは `pnpm peers check` の出力にある要求元を足す。これは release-age ゲートとは別物で、
-`minimumReleaseAge` の例外は使っていない。
+2 行目は、この手順で peer 不一致を実際に検出できることの確認。core が再び vite の peer 範囲から外れる番号に
+戻った場合は、この検査が落ちて気付ける。そのときは許可を足す前に、上流の版の付け方を一次情報で確かめる。
 
 ### 採らなかった手段
 
