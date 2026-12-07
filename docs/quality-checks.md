@@ -24,7 +24,7 @@
 | knip                           | 未使用 files/deps/exports        | ✓ 全体（関連 staged 時） | –        | ✓ 全体                                     | `src` / `functions` / `e2e` / `scripts` / `seed` / `playwright.config.ts`（CLI は entry として宣言）                                 |
 | jscpd                          | コピー&ペースト検出              | ✓ 全体（関連 staged 時） | –        | ✓                                          | `src` / `functions` / `e2e`（`*.test.*` / `*.spec.*` / vendored は除外）                                                             |
 | check-node-version-parity.ts   | Node 実行環境と型の整合          | ✓ 全体（関連 staged 時） | –        | ✓                                          | `mise.toml` / `package.json`                                                                                                         |
-| check-tool-version-parity.ts   | mise と package.json の版の一致  | ✓ 全体（関連 staged 時） | –        | ✓                                          | `mise.toml` / `package.json`                                                                                                         |
+| check-tool-version-parity.ts   | mise と package.json の版の一致  | ✓ 全体（関連 staged 時） | –        | ✓                                          | `mise.toml` / `package.json` / 導入済み viteplus の `package.json`                                                                   |
 | mise.lock 整合検査             | ツール解決の固定漏れ検出         | –                        | –        | ✓（`ci.yml` の `check`）                   | `mise.toml` / `mise.lock`                                                                                                            |
 | commitlint                     | コミットメッセージ規約           | ✓ commit-msg             | –        | –                                          | コミットメッセージ                                                                                                                   |
 | tsc                            | 型検査                           | –                        | ✓ 全体   | ✓                                          | tsconfig 対象（`src` / `functions` / `e2e`＋`playwright.config.ts` / 各 config・`scripts`・`seed`）                                  |
@@ -34,7 +34,7 @@
 | react-doctor (`react:doctor`)  | React 健全性                     | –                        | ✓ 全体   | ✓                                          | `src`                                                                                                                                |
 | actionlint / ghalint / pinact  | Actions 検査・SHA ピン           | –                        | ✓ 全体   | ✓（`actions-lint.yml`）                    | `.github/workflows/**`                                                                                                               |
 | pnpm audit signatures          | レジストリ署名検証               | –                        | –        | ✓（`supply-chain`）                        | 依存全体                                                                                                                             |
-| pnpm peers check               | peer 不一致（許可漏れ）検出      | –                        | –        | ✓（`ci.yml` の `check`）                   | 依存全体（`pnpm-workspace.yaml` の `peerDependencyRules`）                                                                           |
+| pnpm peers check               | peer 不一致検出                  | –                        | –        | ✓（`ci.yml` の `check`）                   | 依存全体                                                                                                                             |
 | check-licenses.ts              | ライセンス（GPL/AGPL/SSPL 拒否） | –                        | –        | ✓（`supply-chain`）                        | 依存全体（`pnpm licenses`）                                                                                                          |
 | Dependency Review              | 依存差分の脆弱性・ライセンス     | –                        | –        | ✓（依存マニフェスト変更 PR）               | `package.json` / `pnpm-lock.yaml` / `pnpm-workspace.yaml`                                                                            |
 
@@ -173,11 +173,14 @@ node_modules から外すと peer 解決が壊れる。逆方向（pnpm の `use
 
 ## mise 管理ツールと package.json の版の一致検査
 
-同じ版を `mise.toml` と `package.json` の複数箇所へ手で書いている組がある。`pnpm check:tool-version`
+対になる版を `mise.toml` と `package.json` の複数箇所へ手で書いている組がある。`pnpm check:tool-version`
 （`scripts/check-tool-version-parity.ts`）が次の 2 組を**等値**で検査する。
 
 1. pnpm: `mise.toml` の `pnpm`・`packageManager`（`pnpm@<版>`）・`devEngines.packageManager.version`
-2. viteplus: `mise.toml` の `viteplus`・`devDependencies.vite`（`npm:@voidzero-dev/vite-plus-core@<版>`）
+2. viteplus: mise が導入した vp CLI の `package.json`（`mise where viteplus` 配下の
+   `node_modules/vite-plus/package.json`）の `dependencies.vite`・`devDependencies.vite`
+   （`npm:@voidzero-dev/vite-plus-core@<版>`）。CLI と core の版は別系統なので、`mise.toml` の版ではなく
+   CLI が要求する版と比べる。導入先を読めない（未導入など）場合も、比較せずに失敗する
 
 既存の検査では、どちらも 1 箇所の更新漏れを早く・直接には落とせない。
 
@@ -191,6 +194,16 @@ node_modules から外すと peer 解決が壊れる。逆方向（pnpm の `use
 `pnpm install --frozen-lockfile` が落とす）。故障注入（2026-11-26）: `packageManager` だけ、
 `devEngines.packageManager.version` だけ、`vite` エイリアスだけをずらした状態で、いずれも exit 1 になる
 ことを確認した（`packageManager` のずれは lefthook の `pre-commit` 経路でも確認）。
+
+viteplus 側の故障注入（2026-12-07、Issue #226・viteplus 1.8.0 導入済み）:
+
+| 状態                                                                 | 結果                                            |
+| -------------------------------------------------------------------- | ----------------------------------------------- |
+| `vite` = core 8.3.8001（対照）                                       | exit 0                                          |
+| `vite` = core 1.8.0（旧規則の「CLI と同じ版」）                      | exit 1（CLI が要求するのは 8.3.8001 と報告）    |
+| `vite` = core 1.6.0（CLI だけ上げた状態）                            | exit 1（同上）                                  |
+| `mise.toml` の `viteplus` = 1.6.0（導入済み・エイリアスは 8.3.8001） | exit 1（CLI 1.6.0 が要求するのは 1.6.0 と報告） |
+| `mise.toml` の `viteplus` = 未導入の版（自動導入を無効化して実行）   | exit 1（`mise where` の失敗理由を出して報告）   |
 
 ## 新しいファイル種別を追加するときの確認
 

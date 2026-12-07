@@ -106,7 +106,7 @@ pre-commit:
             run: pnpm check:node-version
 
           # mise 管理ツールと package.json の版の一致検査。pnpm（mise / packageManager /
-          # devEngines）と viteplus（mise / vite エイリアス）を等値で見る。
+          # devEngines）を等値で見て、vite エイリアスは導入済み viteplus が要求する core の版と等値で見る。
           # node-version-parity と同じく 2 ファイル固定なので glob はゲートとして使う。
           - name: tool-version-parity
             glob:

@@ -137,11 +137,9 @@ jobs:
               echo
               echo "### viteplus の更新について"
               echo
-              echo "\`viteplus\`（vp CLI）と \`package.json\` の \`vite\`"
-              echo "（\`npm:@voidzero-dev/vite-plus-core@<viteplus と同一版>\` のエイリアス）は"
-              echo "**同一の PR で同じ版へ**上げます。上の \`mise upgrade viteplus --bump\` だけでは"
-              echo "エイリアス版が取り残され、vp dev / build / preview の厳密一致チェック"
-              echo "（\`Expected @voidzero-dev/vite-plus-core@<CLI 版>, but found ...\`）で失敗します。"
+              echo "\`viteplus\`（vp CLI）と \`package.json\` の \`vite\`（Vite+ core のエイリアス）は"
+              echo "**同一の PR で**上げます。エイリアスの版は CLI が要求する core の版で、viteplus の版とは別系統です。"
+              echo "\`mise install\` の後に \`pnpm check:tool-version\` を実行すると、書くべき値が表示されます。"
               echo "手順は \`docs/dependency-policy.md\`「vite は Vite+ core のエイリアスで管理する」。"
             fi
           } > issue-body.md
