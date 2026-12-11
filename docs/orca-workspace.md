@@ -15,7 +15,6 @@ Orca を使わないときの手順は、`issue-start` スキルにある。
 | `orca.yaml`        | `scripts.archive`         | ワークスペースを削除する前に、primary checkout の `scripts/orca/archive.sh` を実行する                           |
 | `orca.yaml`        | `setupAgentStartupPolicy` | `wait-for-setup` にして、依存のインストールが終わってからエージェントを起動する                                  |
 | `orca.yaml`        | `issueCommand`            | Issue から作る画面で、エージェントに渡す最初の指示を `/issue-start <Issue の URL>`（Claude Code の書き方）にする |
-| `orca.yaml`        | `defaultTabs`             | エージェントのタブ（Agent）だけを開く。setup は別の Setup ターミナルで動くので、ほかのターミナルのタブは開かない |
 | `.worktreeinclude` | —                         | git が無視するファイルのうち、新しいワークスペースにコピーするもの（下の「`.worktreeinclude` で運ぶファイル」）  |
 
 設定の項目と書き方は、Orca のドキュメント（<https://orca.dev/docs/model/orca-yaml>）にある。
