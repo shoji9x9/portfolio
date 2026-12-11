@@ -344,3 +344,18 @@ test("jq が無ければ、PR を確かめずに何も消さず、0 以外で終
   expectKept(fx);
   expect(existsSync(join(fx.root, "gh.log")), "gh を呼んだ").toBe(false);
 });
+
+test.each([
+  ["空", ""],
+  ["配列でない JSON", "{}"],
+])(
+  "gh が 0 で終わっても出力が%sなら、PR の一覧を読めないとして何も消さず、0 以外で終わる",
+  (_name, output) => {
+    const fx = makeRepo();
+    mergeIntoOriginMain(fx);
+    const res = run(fx, [], { FAKE_GH_PRS: output });
+    expect(res.status, res.out).toBe(1);
+    expect(res.out).toContain("PR の一覧を読めない");
+    expectKept(fx);
+  },
+);

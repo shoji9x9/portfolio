@@ -58,6 +58,11 @@ if [ "$rc" != 0 ]; then
   exit 1
 fi
 # --head は fork の同じ名前のブランチにも一致するので、このリポジトリのブランチの PR だけを見る。open の PR があれば、まだ使うブランチである。
+# jq は空の入力をエラーにせず何も出さないので、空や配列でない出力を「PR が無い」と取り違えないよう、先に配列であることを確かめる。
+if ! printf '%s' "$prs" | jq -e 'type == "array"' >/dev/null 2>&1; then
+  echo "エラー: $branch の PR の一覧を読めないので、merge 済みかを判定できない: ${prs:-（空の出力）}" >&2
+  exit 1
+fi
 rc=0
 merged="$(printf '%s' "$prs" | jq -r --arg b "$branch" '[.[] | select(.headRefName == $b and .isCrossRepository == false)]
 	| if any(.state == "OPEN") then empty else first(.[] | select(.state == "MERGED") | "\(.number) \(.baseRefName)") end')" || rc=$?
