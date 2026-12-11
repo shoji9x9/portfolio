@@ -25,7 +25,8 @@ err_file="$(mktemp)"
 trap 'rm -f "$err_file"' EXIT
 refs="$("$orca_cli" reference list --worktree "path:$worktree" --json 2>"$err_file")" || rc=$?
 if [ "$rc" = 0 ]; then
-  url="$(printf '%s' "$refs" | jq -r 'first(.result.references[]? | select(.provider == "github" and .type == "issue") | .url) // empty')" || rc=$?
+  # Orca の版や作り方によって、Issue の参照が url を持たないことがある（number は持つ）。紐付きは参照があるかで判定する。
+  issue="$(printf '%s' "$refs" | jq -c 'first(.result.references[]? | select(.provider == "github" and .type == "issue")) // empty')" || rc=$?
 fi
 if [ "$rc" = 0 ]; then
   # ワークスペースを作った時刻（ミリ秒）。無ければ空にし、ブランチを残す。
@@ -35,7 +36,7 @@ if [ "$rc" != 0 ]; then
   echo "警告: ワークスペースに紐付いた Issue を取得できないので、ブランチを残し、内蔵ブラウザのタブを開かない: $(cat "$err_file") $refs" >&2
   exit 0
 fi
-if [ -z "$url" ]; then
+if [ -z "$issue" ]; then
   echo "ワークスペースに GitHub の Issue が紐付いていないので、ブランチを残し、内蔵ブラウザのタブを開かない"
   exit 0
 fi
@@ -69,6 +70,19 @@ else
   # 同じ commit で detached HEAD にしたので、-d は消せる。commit を失うブランチなら -d が拒否する。
   git branch -d "$branch"
   echo "Orca が作ったブランチ $branch を消した。issue-start が feature/ のブランチを作る"
+fi
+
+url="$(printf '%s' "$issue" | jq -r '.url // empty')"
+if [ -z "$url" ]; then
+  number="$(printf '%s' "$issue" | jq -r '.number // empty')"
+  rc=0
+  if [ -n "$number" ]; then
+    url="$(gh issue view "$number" --json url --jq .url 2>"$err_file")" || rc=$?
+  fi
+  if [ "$rc" != 0 ] || [ -z "$url" ]; then
+    echo "警告: 紐付いた Issue（${number:-番号なし}）の URL を取得できないので、内蔵ブラウザのタブを開かない: $(cat "$err_file")" >&2
+    exit 0
+  fi
 fi
 
 rc=0

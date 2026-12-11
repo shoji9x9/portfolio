@@ -19,7 +19,17 @@ import {
 
 const script = join(dirname(fileURLToPath(import.meta.url)), "setup.sh");
 const ISSUE_URL = "https://github.com/o/r/issues/12";
-const ISSUE_REF = { provider: "github", type: "issue", url: ISSUE_URL };
+// Orca 1.4.302 の reference list の Issue の参照と同じ形（このワークスペースで実測）。url を返さないこともある（別のワークスペースでの報告）。
+const ISSUE_REF = {
+  provider: "github",
+  type: "issue",
+  number: 12,
+  title: "t",
+  key: "github:issue:12",
+  selected: true,
+  url: ISSUE_URL,
+};
+const { url: _url, ...ISSUE_REF_WITHOUT_URL } = ISSUE_REF;
 
 function fakeCli(bin: string, name: string, body: string) {
   writeExecutable(join(bin, name), `echo "${name} $*" >>"$FAKE_LOG"\n${body}`);
@@ -40,6 +50,8 @@ function makeRepo() {
   git(repo, "push", "--quiet", "origin", "HEAD:refs/heads/main");
   git(repo, "fetch", "--quiet", "origin");
   fakeCli(bin, "mise", 'exit "${FAKE_MISE_RC:-0}"');
+  // issue view は FAKE_GH_URL を出し、FAKE_GH_RC で終わる。
+  fakeCli(bin, "gh", 'printf \'%s\\n\' "$FAKE_GH_URL"; exit "${FAKE_GH_RC:-0}"');
   // reference list は FAKE_REFS を出し、tab create は FAKE_TAB_RC で終わる。
   fakeCli(
     bin,
@@ -51,7 +63,7 @@ function makeRepo() {
 
 type Repo = ReturnType<typeof makeRepo>;
 
-type Ref = { provider: string; type: string; url: string };
+type Ref = { provider: string; type: string; url?: string; number?: number };
 
 // createdAt は Orca がワークスペースを作った時刻（ミリ秒）。デフォルトは今で、ブランチを作った直後に当たる。
 function refs(items: Ref[], createdAt: number | null = Date.now()) {
@@ -227,4 +239,22 @@ test("jq が無ければ、依存を入れずに 0 以外で終わり、ブラ�
   expect(res.out).toContain("jq が無い");
   expect(current(fx)).toBe("orca/initial");
   expect(res.calls).toBe("");
+});
+
+test("Issue の参照が url を持たなければ、番号から gh で URL を取ってタブで開き、ブランチを消す", () => {
+  const fx = makeRepo();
+  const res = run(fx, { FAKE_REFS: refs([ISSUE_REF_WITHOUT_URL]), FAKE_GH_URL: ISSUE_URL });
+  expect(res.status, res.out).toBe(0);
+  expect(res.calls).toContain("gh issue view 12 --json url --jq .url");
+  expect(res.calls).toContain(`orca tab create --url ${ISSUE_URL} --worktree path:${fx.repo}`);
+  expect(localBranches(fx.repo)).toEqual([]);
+});
+
+test("url が無く gh でも URL を取れなければ、ブランチは消し、タブを開かずに警告を出して 0 で終わる", () => {
+  const fx = makeRepo();
+  const res = run(fx, { FAKE_REFS: refs([ISSUE_REF_WITHOUT_URL]), FAKE_GH_RC: "1" });
+  expect(res.status, res.out).toBe(0);
+  expect(res.stderr).toContain("警告");
+  expect(localBranches(fx.repo)).toEqual([]);
+  expect(res.calls).not.toContain("tab create");
 });
