@@ -1,8 +1,8 @@
 // scripts/orca/ のテストが共有する、使い捨てのリポジトリでスクリプトを実行するための道具（Issue #238）。
 import { spawnSync } from "node:child_process";
-import { chmodSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { delimiter, join } from "node:path";
 
 import { onTestFinished } from "vitest";
 
@@ -76,4 +76,16 @@ export function runScript(
     }),
   });
   return { ...res, out: `${res.stdout}${res.stderr}` };
+}
+
+/**
+ * bin に bash だけを置き、PATH をその bin だけにする環境変数を返す（jq などのコマンドが無いホストを作る）。
+ * runScript の env に渡す。
+ */
+export function pathWithOnlyBash(bin: string): NodeJS.ProcessEnv {
+  const dirs = (process.env["PATH"] ?? "").split(delimiter);
+  const bash = dirs.map((dir) => join(dir, "bash")).find((path) => existsSync(path));
+  if (bash === undefined) throw new Error("PATH に bash が無い");
+  symlinkSync(bash, join(bin, "bash"));
+  return { PATH: bin };
 }

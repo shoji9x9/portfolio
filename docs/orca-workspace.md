@@ -20,6 +20,11 @@ Orca を使わないときの手順は、`issue-start` スキルにある。
 
 設定の項目と書き方は、Orca のドキュメント（<https://orca.dev/docs/model/orca-yaml>）にある。
 
+### 前提のコマンド
+
+`setup.sh` と `archive.sh` は、mise が入れない `jq` と、`archive.sh` はさらに `gh`（GitHub CLI、認証済み）を使う。
+`jq` が無ければ、どちらのスクリプトも何もせずに失敗する（セットアップは失敗と表示され、削除は止まる）。
+
 ### Orca 側で一度だけ行う設定
 
 コマンドの出所（`orca.yaml` とローカルの設定のどちらのスクリプトを実行するか）は、`orca.yaml` には書けず、Orca の設定で決める。
@@ -47,7 +52,7 @@ git が無視するファイルは、新しいワークスペースに入らな�
 
 ### `scripts/orca/setup.sh` が行うこと
 
-1. `mise trust`・`mise install`・`mise exec -- pnpm install --frozen-lockfile` を実行する。
+1. `jq` があることを確かめ、`mise trust`・`mise install`・`mise exec -- pnpm install --frozen-lockfile` を実行する。
 2. ワークスペースに GitHub の Issue が紐付いていれば（`orca reference list` で確かめる）、Orca が作ったブランチを消し、同じ commit の detached HEAD にする。
    upstream を持つブランチ、origin に同じ名前のブランチがあるブランチ、remote に無い commit を持つブランチは、既存のブランチで作業するので残す。
    ブランチの reflog が作った記録の 1 件だけでないとき、作った時刻がワークスペースを作った時刻の 5 分前より前のとき、ワークスペースを作った時刻を取得できないときも、既存のローカルのブランチとして残す。
@@ -90,6 +95,7 @@ primary checkout の `.worktreeinclude` に挙げたファイルがワークス�
 満たさなければ、ブランチを local も remote も残して 0 で終わり、Orca がワークスペースだけを削除する。
 PR を squash merge か rebase merge で取り込むと、ブランチの commit が PR のベースの祖先にならないので、ブランチを残す。このリポジトリの PR は merge commit で取り込む。
 このリポジトリは GitHub の「merge したブランチを自動で削除する」（`deleteBranchOnMerge`）を無効にしているので、remote のブランチもこのスクリプトが消す。
+同じブランチを別の worktree も checkout しているとき（`git worktree add --force` など）は、その worktree が使っているので、local も remote も残して 0 で終わる。
 消すときは、remote を消してから local を消す。remote を消せなければ、local も残してスクリプトが失敗する。
 確かめた後に local のブランチへ commit されていれば、local のブランチを消さずにスクリプトが失敗する。
 remote のブランチが local と違う commit を指すときは、別の場所から push した commit が取り込まれたかを確かめていないので、remote のブランチを残す。
@@ -97,6 +103,7 @@ Orca のドキュメントには、画面から削除したときに local の�
 
 次のときは、何も消さずにスクリプトが失敗し、Orca はワークスペースを削除しない。
 
+- `jq` が無い。
 - PR の一覧を `gh` で取得できないか、JSON として読めない。
 - PR のベースを fetch できず、取り込まれたかを判定できない。
 - PR は merge 済みだが、commit していない変更が残っている。

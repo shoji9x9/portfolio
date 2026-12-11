@@ -8,7 +8,14 @@ import { fileURLToPath } from "node:url";
 
 import { expect, test } from "vitest";
 
-import { git, localBranches, makeTempDir, runScript, writeExecutable } from "./test-support";
+import {
+  git,
+  localBranches,
+  makeTempDir,
+  pathWithOnlyBash,
+  runScript,
+  writeExecutable,
+} from "./test-support";
 
 const script = join(dirname(fileURLToPath(import.meta.url)), "setup.sh");
 const ISSUE_URL = "https://github.com/o/r/issues/12";
@@ -201,4 +208,13 @@ test("依存を入れられなければ、0 以外で終わり、ブランチを
   expect(res.status, res.out).not.toBe(0);
   expect(current(fx)).toBe("orca/initial");
   expect(res.calls).not.toContain("orca");
+});
+
+test("jq が無ければ、依存を入れずに 0 以外で終わり、ブランチを残し、タブを開かない", () => {
+  const fx = makeRepo();
+  const res = run(fx, pathWithOnlyBash(fx.bin));
+  expect(res.status, res.out).toBe(1);
+  expect(res.out).toContain("jq が無い");
+  expect(current(fx)).toBe("orca/initial");
+  expect(res.calls).toBe("");
 });

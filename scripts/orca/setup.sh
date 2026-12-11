@@ -3,6 +3,12 @@
 # 何をするかと、失敗したときの扱いは docs/orca-workspace.md にある。
 set -euo pipefail
 
+# jq は mise の管理外なので、無ければ何もせずに失敗させる。成功扱いにすると、Orca のブランチを残したまま Issue も開かずにエージェントが起動する。
+if ! command -v jq >/dev/null; then
+  echo "エラー: jq が無いので、ワークスペースに紐付いた Issue を読めない。jq を入れてから、ワークスペースを作り直す" >&2
+  exit 1
+fi
+
 worktree="${ORCA_WORKTREE_PATH:-$PWD}"
 cd "$worktree"
 

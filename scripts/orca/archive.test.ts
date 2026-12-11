@@ -18,6 +18,7 @@ import {
   git,
   localBranches,
   makeTempDir,
+  pathWithOnlyBash,
   runScript,
   writeExecutable,
 } from "./test-support";
@@ -318,6 +319,28 @@ test.each([
   setup(fx);
   const res = run(fx, [pr("MERGED")]);
   expect(res.status, res.out).toBe(0);
+  expectKept(fx);
+  expect(existsSync(join(fx.root, "gh.log")), "gh を呼んだ").toBe(false);
+});
+
+test("同じブランチを別の worktree も checkout していれば、local と remote のブランチを残して 0 で終わる", () => {
+  const fx = makeRepo();
+  mergeIntoOriginMain(fx);
+  const other = join(fx.root, "other-wt");
+  git(fx.repo, "worktree", "add", "--quiet", "--force", other, BRANCH);
+  const res = run(fx, [pr("MERGED")]);
+  expect(res.status, res.out).toBe(0);
+  expect(res.out).toContain("別の worktree");
+  expectKept(fx);
+  expect(git(other, "branch", "--show-current").trim()).toBe(BRANCH);
+});
+
+test("jq が無ければ、PR を確かめずに何も消さず、0 以外で終わる", () => {
+  const fx = makeRepo();
+  mergeIntoOriginMain(fx);
+  const res = run(fx, [pr("MERGED")], pathWithOnlyBash(fx.bin));
+  expect(res.status, res.out).toBe(1);
+  expect(res.out).toContain("jq が無い");
   expectKept(fx);
   expect(existsSync(join(fx.root, "gh.log")), "gh を呼んだ").toBe(false);
 });

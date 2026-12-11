@@ -4,6 +4,12 @@
 # Orca は、このスクリプトが失敗するとワークスペースを削除しない。
 set -euo pipefail
 
+# jq は mise の管理外なので、無ければ何も消さずに止める（PR の一覧を読めないまま進まない）。
+if ! command -v jq >/dev/null; then
+  echo "エラー: jq が無いので、PR が merge 済みかを判定できない。jq を入れてから、もう一度削除する" >&2
+  exit 1
+fi
+
 cd "${ORCA_WORKTREE_PATH:-$PWD}"
 
 # primary checkout の .worktreeinclude で運んだファイルは git が無視するので、git worktree remove は変更があっても消す。
@@ -90,6 +96,14 @@ if [ "$rc" = 1 ]; then
 elif [ "$rc" != 0 ]; then
   echo "エラー: $branch が origin/$base に取り込まれたかを判定できない" >&2
   exit 1
+fi
+
+# 同じブランチを別の worktree も checkout していれば（git worktree add --force など）、その worktree が使っているので消さない。
+# update-ref -d は他の worktree の checkout を確かめずに参照を消すので、ここで先に調べる。remote も消さずに残す。
+users="$(git worktree list --porcelain | grep -cFx "branch refs/heads/$branch" || true)"
+if [ "$users" -gt 1 ]; then
+  echo "ブランチ $branch は別の worktree も checkout しているので、local と remote のブランチを残す"
+  exit 0
 fi
 
 # remote のブランチを local より先に消す。local を消した後に remote の削除が失敗すると、再実行では feature/ のブランチが無いので remote を消せない。
