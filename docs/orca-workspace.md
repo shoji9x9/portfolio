@@ -100,14 +100,34 @@ primary checkout の `.worktreeinclude` に挙げたファイルがワークス�
 - このリポジトリの同じ名前のブランチの open の PR が無い。
 - ブランチの commit が、すべて PR のベースに取り込まれている。
 
-満たさなければ、ブランチを local も remote も残して 0 で終わり、Orca がワークスペースだけを削除する。
+満たさなければ、archive.sh はブランチを local も remote も消さずに 0 で終わる。その後の Orca の削除で local のブランチがどうなるかは、下の「Orca が消す local のブランチ」にある。
 PR を squash merge か rebase merge で取り込むと、ブランチの commit が PR のベースの祖先にならないので、ブランチを残す。このリポジトリの PR は merge commit で取り込む。
 このリポジトリは GitHub の「merge したブランチを自動で削除する」（`deleteBranchOnMerge`）を無効にしているので、remote のブランチもこのスクリプトが消す。
 同じブランチを別の worktree も checkout しているとき（`git worktree add --force` など）は、その worktree が使っているので、local も remote も残して 0 で終わる。
 消すときは、remote を消してから local を消す。remote を消せなければ、local も残してスクリプトが失敗する。
 確かめた後に local のブランチへ commit されていれば、local のブランチを消さずにスクリプトが失敗する。
 remote のブランチが local と違う commit を指すときは、別の場所から push した commit が取り込まれたかを確かめていないので、merge していないブランチと同じく local も remote も残して 0 で終わる。
-Orca のドキュメントには、画面から削除したときに local のブランチを消すかが書かれていないので、local もこのスクリプトが消す。
+merge 済みのときに local もこのスクリプトが消すのは、PR を確かめてから消すためである（Orca の削除は PR を確かめない）。
+
+### Orca が消す local のブランチ
+
+Orca のドキュメント（<https://orca.dev/docs/model/worktrees>）によると、「ワークツリーを削除」はディレクトリと一緒に local のブランチも消す（確認つき）。git が「merge していない commit があるかもしれない」と削除を拒んだときだけ、ブランチを残し、確かめる画面を出す。
+ドキュメントは git のどのコマンドで消すかを書いていないが、git の拒否に従うので `git branch -d` 相当とみなす。
+
+`git branch -d` は、upstream を持つブランチなら、upstream に取り込まれていれば消す（main に merge していなくても消す。警告だけ出す）。使い捨てのリポジトリで次を確かめた。
+
+| ブランチ                                  | `git branch -d`              |
+| ----------------------------------------- | ---------------------------- |
+| upstream あり・push 済み・main に未 merge | 消える（警告だけ出して成功） |
+| upstream なし・main に未 merge            | 拒否されて残る               |
+
+そのため、PR を merge していないワークスペースを削除すると、次のようになる見込みである。
+
+- push 済みのブランチ: Orca が local のブランチを消す。remote のブランチは archive.sh も Orca も消さないので、commit は失われない。作業を再開するときは `git switch <ブランチ>` で remote から作り直す。
+- push していない commit を持つブランチ: git が拒むので、Orca は local のブランチを残す。
+
+これは許容する（Issue #238 の受け入れ条件「merge していないブランチは削除されない」は、「merge していないブランチの commit を失わない（remote のブランチを残す）」と読む）。
+merge した後に、実際の Orca の動作で確かめる。
 
 次のときは、何も消さずにスクリプトが失敗し、Orca はワークスペースを削除しない。
 
