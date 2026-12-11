@@ -8,6 +8,11 @@ allowBuilds:
   esbuild: true
   lefthook: true
 
+# 依存が同梱するエージェントスキルは使わない。リンク先を空にして、承認の有無によらずリンクさせない
+# （承認待ちの警告も出なくなる）。理由は docs/dependency-policy.md「依存が同梱するエージェントスキル」（Issue #239）。
+skills:
+  dirs: []
+
 # 公開から一定時間を経ていないバージョンを採用しない（悪意あるリリースの取り下げ猶予）。
 # 単位は「分」。10080 分 = 7 日。mise の minimum_release_age と揃える。
 # 方針: 例外（minimumReleaseAgeExclude）は使わない。ゲートに引っかかる依存は
