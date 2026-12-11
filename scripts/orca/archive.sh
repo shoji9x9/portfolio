@@ -78,12 +78,17 @@ read -r pr_number base <<<"$merged"
 
 # 確かめる commit を先に決める。確かめた後に commit されると、ブランチを消すときの update-ref が拒否する。
 head="$(git rev-parse HEAD)"
-dirty="$(git status --porcelain)"
-if [ -n "$dirty" ]; then
-  echo "エラー: PR #$pr_number は merge 済みだが、commit していない変更があるので、ブランチを消さない" >&2
-  printf '%s\n' "$dirty" >&2
-  exit 1
-fi
+# commit していない変更があれば、ワークスペースと一緒に失われるので止める。運んだファイルと同じく、最初とブランチを消す直前の 2 回確かめる。
+check_clean() {
+  local dirty
+  dirty="$(git status --porcelain)"
+  if [ -n "$dirty" ]; then
+    echo "エラー: PR #$pr_number は merge 済みだが、commit していない変更があるので、ブランチを消さない" >&2
+    printf '%s\n' "$dirty" >&2
+    exit 1
+  fi
+}
+check_clean
 
 rc=0
 git fetch --quiet origin "+refs/heads/$base:refs/remotes/origin/$base" || rc=$?
@@ -113,6 +118,7 @@ fi
 
 # remote のブランチを local より先に消す。local を消した後に remote の削除が失敗すると、再実行では feature/ のブランチが無いので remote を消せない。
 check_included_files
+check_clean
 rc=0
 remote_line="$(git ls-remote --exit-code --heads origin "refs/heads/$branch")" || rc=$?
 if [ "$rc" != 0 ] && [ "$rc" != 2 ]; then

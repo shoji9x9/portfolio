@@ -359,3 +359,13 @@ test.each([
     expectKept(fx);
   },
 );
+
+test("最初に確かめた後に tracked なファイルが変えられれば、ブランチを消さずに 0 以外で終わる", () => {
+  const fx = makeRepo();
+  mergeIntoOriginMain(fx);
+  wrapGit(fx, "fetch", `printf 'late\\n' >"${join(fx.repo, "a.txt")}"`);
+  const res = run(fx, [pr("MERGED")]);
+  expect(res.status, res.out).toBe(1);
+  expect(res.out).toContain("commit していない変更");
+  expectKept(fx);
+});
