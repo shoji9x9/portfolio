@@ -54,7 +54,7 @@ git が無視するファイルは、新しいワークスペースに入らな�
 
 1. `jq` があることを確かめ、`mise trust`・`mise install`・`mise exec -- pnpm install --frozen-lockfile` を実行する。
 2. ワークスペースに GitHub の Issue が紐付いていれば（`orca reference list` で確かめる）、Orca が作ったブランチを消し、同じ commit の detached HEAD にする。
-   upstream を持つブランチ、origin に同じ名前のブランチがあるブランチ、remote に無い commit を持つブランチは、既存のブランチで作業するので残す。
+   upstream を持つブランチ（追跡先の参照が消えていても、設定が残っていれば持つとみなす）、origin に同じ名前のブランチがあるブランチ、remote に無い commit を持つブランチは、既存のブランチで作業するので残す。
    ブランチの reflog が作った記録の 1 件だけでないとき、作った時刻がワークスペースを作った時刻の 5 分前より前のとき、ワークスペースを作った時刻を取得できないときも、既存のローカルのブランチとして残す。
    Orca は「ブランチを Orca が作ったか」を教えないので、この判定は推定である。ワークスペースを作る 5 分以内に手で作り、commit も upstream も無いブランチは、Orca が作ったものと区別できずに消す。消えるのはブランチの名前だけで、commit は remote にあるものしか指していないので失われない。
 3. 紐付いた Issue を、`orca tab create` で内蔵ブラウザのタブに開く。

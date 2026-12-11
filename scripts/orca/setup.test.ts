@@ -170,6 +170,16 @@ test.each([
     // origin に同じ名前のブランチを作らずに upstream を持たせ、upstream の判定だけで残ることを確かめる。
     (fx: Repo) => git(fx.repo, "branch", "--quiet", "--set-upstream-to=origin/main"),
   ],
+  [
+    "追跡先の参照が消えた upstream の設定を持つブランチ",
+    // upstream を設定してから追跡先の参照を消す（[gone] の状態）。@{upstream} は解決できないが、設定は残る。
+    (fx: Repo) => {
+      git(fx.repo, "push", "--quiet", "origin", "HEAD:refs/heads/gone");
+      git(fx.repo, "fetch", "--quiet", "origin");
+      git(fx.repo, "branch", "--quiet", "--set-upstream-to=origin/gone");
+      git(fx.repo, "update-ref", "-d", "refs/remotes/origin/gone");
+    },
+  ],
 ])("Issue が紐付いていても、%s なら残す", (_name, setup) => {
   const fx = makeRepo();
   setup(fx);

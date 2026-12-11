@@ -41,7 +41,7 @@ if [ -z "$url" ]; then
 fi
 
 # issue-start が gh issue develop で feature/<番号>-<説明> のブランチを作るので、Orca が作ったブランチは使われずに残る。
-# Orca が作ったブランチは、upstream も、origin の同じ名前のブランチも、remote に無い commit も持たない。どれかを持つブランチは、既存のブランチで作業するので残す。
+# Orca が作ったブランチは、upstream（追跡先の参照が消えていても、設定が残っていれば持つとみなす）も、origin の同じ名前のブランチも、remote に無い commit も持たない。どれかを持つブランチは、既存のブランチで作業するので残す。
 # 既存のローカルのブランチでワークスペースを作ったときも残すため、ブランチの reflog が作った記録の 1 件だけで、その時刻がワークスペースを作った時刻の 5 分前より後のときだけ消す。
 branch="$(git branch --show-current)"
 created_by_orca=false
@@ -60,6 +60,7 @@ if [ -z "$branch" ]; then
 elif [ "$created_by_orca" != true ]; then
   echo "ブランチ $branch はワークスペースと同時に作られたものと確かめられないので残す"
 elif git rev-parse --verify --quiet "$branch@{upstream}" >/dev/null \
+  || git config --get "branch.$branch.merge" >/dev/null \
   || git rev-parse --verify --quiet "refs/remotes/origin/$branch" >/dev/null \
   || [ "$(git rev-list --count HEAD --not --remotes)" != 0 ]; then
   echo "ブランチ $branch で作業するので残す"
