@@ -75,6 +75,7 @@ pnpm install       # 依存パッケージを導入
 - 無関係な変更を同じ commit に混ぜない。関連ファイルだけを stage する。
 - `commit --amend` と force push は行わない。
 - Issue 起点の作業は `issue-start <番号>` で開始する。
+  Orca の画面から Issue のワークスペースを作る・削除するときの手順は [docs/orca-workspace.md](docs/orca-workspace.md) にある。
 
 ### PR 運用
 

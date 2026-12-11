@@ -1,0 +1,3 @@
+# Orca が新しいワークスペースにコピーする、git が無視するファイル（1 行に 1 つのパス。glob は使えない）。
+# 選んだ理由は docs/orca-workspace.md「.worktreeinclude で運ぶファイル」にある。足すときは .gitignore にも足す。
+.claude/settings.local.json

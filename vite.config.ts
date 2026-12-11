@@ -41,6 +41,8 @@ export default defineConfig({
   },
   test: {
     environment: "node",
+    // git のフックから渡された GIT_* を、テストとテストが起動する子プロセスに引き継がせない。
+    setupFiles: ["./scripts/vitest-setup.ts"],
     include: [
       "src/**/*.{test,spec}.{ts,tsx}",
       "seed/**/*.{test,spec}.{ts,tsx}",
