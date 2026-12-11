@@ -135,7 +135,7 @@ test("merge 済みで remote のブランチが既に無ければ、local だけ
   expect(localBranches(fx.repo)).not.toContain(BRANCH);
 });
 
-test("merge 済みでも、remote のブランチが local と違う commit を指せば、remote のブランチを残す", () => {
+test("merge 済みでも、remote のブランチが local と違う commit を指せば、local と remote のブランチを残す", () => {
   const fx = makeRepo();
   mergeIntoOriginMain(fx);
   const other = join(fx.root, "other2");
@@ -144,8 +144,8 @@ test("merge 済みでも、remote のブランチが local と違う commit を�
   git(other, "push", "--quiet", "origin", BRANCH);
   const res = run(fx, [pr("MERGED")]);
   expect(res.status, res.out).toBe(0);
-  expect(localBranches(fx.repo)).not.toContain(BRANCH);
-  expect(remoteHas(fx, BRANCH)).toBe(true);
+  expect(res.out).toContain("local と違う commit");
+  expectKept(fx);
 });
 
 test.each([

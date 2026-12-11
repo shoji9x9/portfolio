@@ -130,8 +130,9 @@ remote_sha="${remote_line%%[[:space:]]*}"
 if [ "$rc" = 2 ]; then
   echo "remote のブランチ $branch は既に無い"
 elif [ "$remote_sha" != "$head" ]; then
-  # 別の場所から push した commit は、取り込まれたかを確かめていないので消さない。
-  echo "remote のブランチ $branch は local と違う commit を指すので、remote のブランチを残す"
+  # 別の場所から push した commit は、取り込まれたかを確かめていない。merge していないブランチと同じく、local も remote も残す。
+  echo "remote のブランチ $branch は local と違う commit を指すので、local と remote のブランチを残す"
+  exit 0
 else
   # 確かめた後に push されていれば、--force-with-lease が削除を拒否する。
   git push --quiet --force-with-lease="refs/heads/$branch:$head" origin --delete "$branch"

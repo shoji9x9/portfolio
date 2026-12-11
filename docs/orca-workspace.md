@@ -106,7 +106,7 @@ PR を squash merge か rebase merge で取り込むと、ブランチの commit
 同じブランチを別の worktree も checkout しているとき（`git worktree add --force` など）は、その worktree が使っているので、local も remote も残して 0 で終わる。
 消すときは、remote を消してから local を消す。remote を消せなければ、local も残してスクリプトが失敗する。
 確かめた後に local のブランチへ commit されていれば、local のブランチを消さずにスクリプトが失敗する。
-remote のブランチが local と違う commit を指すときは、別の場所から push した commit が取り込まれたかを確かめていないので、remote のブランチを残す。
+remote のブランチが local と違う commit を指すときは、別の場所から push した commit が取り込まれたかを確かめていないので、merge していないブランチと同じく local も remote も残して 0 で終わる。
 Orca のドキュメントには、画面から削除したときに local のブランチを消すかが書かれていないので、local もこのスクリプトが消す。
 
 次のときは、何も消さずにスクリプトが失敗し、Orca はワークスペースを削除しない。
