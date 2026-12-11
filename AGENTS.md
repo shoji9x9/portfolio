@@ -43,6 +43,7 @@
 - mise: `mise.lock` で解決済みバージョン・取得 URL・チェックサム・provenance を固定する（現在は `linux-x64`）。
   `mise.toml` を変えたら `mise install` で `mise.lock` を追従させ、同じコミットに含める（CI が食い違いを検査する）
 - pnpm: `pnpm-workspace.yaml` の `minimumReleaseAge` などで新しすぎるパッケージ公開の採用を遅延
+- pnpm: `pnpm-workspace.yaml` の `skills.dirs: []` で依存が同梱するエージェントスキルをリンクさせない（理由は [docs/dependency-policy.md](docs/dependency-policy.md)「依存が同梱するエージェントスキル」）
 - Dependabot による依存更新、Dependency Review、ライセンスチェック（AGPL 等リスクのあるライセンスを禁止）
 
 ## ワークフロー
