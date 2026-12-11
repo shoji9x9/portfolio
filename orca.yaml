@@ -10,6 +10,7 @@ scripts:
     bash "${ORCA_ROOT_PATH:-$(git worktree list --porcelain | sed -n '1s/^worktree //p')}/scripts/orca/archive.sh"
 setupAgentStartupPolicy: wait-for-setup
 issueCommand: "/issue-start {{artifact_url}}"
+# エージェントのタブだけを開く。画面からエージェントを選んで作ると、エージェントは最初のタブで起動する。
+# setup は別の Setup ターミナルで動くので、それ以外のターミナルのタブは開かない。
 defaultTabs:
   - title: Agent
-  - title: Terminal
