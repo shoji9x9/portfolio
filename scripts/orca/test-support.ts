@@ -10,10 +10,17 @@ import { onTestFinished } from "vitest";
 const CHILD_TIMEOUT_MS = 30_000;
 
 /**
- * 利用者の git の全体とシステムの設定（署名・フック・既定のブランチ名など）を読ませない環境変数。
- * テストの git と、テストが実行するスクリプトの中の git の両方に渡す。
+ * テストの git と、テストが実行するスクリプトの中の git に渡す環境変数。
+ * - 親の GIT_* を取り除く。git のフック（worktree での pre-push など）は GIT_DIR を渡すので、
+ *   引き継ぐと使い捨てのリポジトリではなく、フックを起動したリポジトリを書き換える。
+ * - 利用者の git の全体とシステムの設定（署名・フック・既定のブランチ名など）を読ませない。
  */
-const ISOLATED_GIT_ENV = { GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_NOSYSTEM: "1" };
+function childEnv(extra: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv {
+  const inherited = Object.fromEntries(
+    Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_")),
+  );
+  return { ...inherited, GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_NOSYSTEM: "1", ...extra };
+}
 
 /** commit に要る作者。全体の設定を読ませないので、git に毎回渡す。偽の git から呼ぶときもこの引数を使う。 */
 export const GIT_AUTHOR_ARGS = "-c user.name=t -c user.email=t@example.com";
@@ -31,7 +38,7 @@ export function git(cwd: string, ...args: string[]): string {
     timeout: CHILD_TIMEOUT_MS,
     cwd,
     encoding: "utf8",
-    env: { ...process.env, ...ISOLATED_GIT_ENV },
+    env: childEnv(),
   });
   if (res.status !== 0) throw new Error(`git ${args.join(" ")}: ${res.stderr}`);
   return res.stdout;
@@ -62,13 +69,11 @@ export function runScript(
     timeout: CHILD_TIMEOUT_MS,
     cwd: opts.cwd,
     encoding: "utf8",
-    env: {
-      ...process.env,
-      ...ISOLATED_GIT_ENV,
+    env: childEnv({
       PATH: `${opts.bin}:${process.env["PATH"]}`,
       ORCA_WORKTREE_PATH: opts.worktree,
       ...opts.env,
-    },
+    }),
   });
   return { ...res, out: `${res.stdout}${res.stderr}` };
 }
