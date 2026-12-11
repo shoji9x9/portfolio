@@ -44,3 +44,6 @@ reports/
 **/.kaizen/.extract-done
 **/.kaizen/.extract-checkpoint*
 .claude/scheduled_tasks.lock
+
+# 個人のローカル設定（.worktreeinclude で Orca のワークスペースへ運ぶ）
+.claude/settings.local.json
