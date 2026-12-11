@@ -184,14 +184,14 @@ test("merge 済みでも、commit していない変更があれば、何も消�
 });
 
 test.each([["merge-base"], ["ls-remote"]])(
-  "%s の後にブランチへ commit されていれば、local のブランチを消さずに 0 以外で終わる",
+  "%s の後にブランチへ commit されていれば、local も remote のブランチも消さずに 0 以外で終わる",
   (trigger) => {
     const fx = makeRepo();
     mergeIntoOriginMain(fx);
     wrapGit(fx, trigger, `GIT ${GIT_AUTHOR_ARGS} commit --quiet --allow-empty -m late`);
     const res = run(fx, [pr("MERGED")]);
     expect(res.status, res.out).not.toBe(0);
-    expect(localBranches(fx.repo)).toContain(BRANCH);
+    expectKept(fx);
     expect(git(fx.repo, "log", "-1", "--format=%s", BRANCH).trim()).toBe("late");
   },
 );

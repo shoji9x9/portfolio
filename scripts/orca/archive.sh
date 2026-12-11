@@ -126,6 +126,11 @@ if [ "$rc" != 0 ] && [ "$rc" != 2 ]; then
   exit 1
 fi
 remote_sha="${remote_line%%[[:space:]]*}"
+# 確かめた後に commit や reset でブランチが動いていれば、remote だけを消して local が残らないように、何も消さずに止める。
+if [ "$(git rev-parse --verify --quiet "refs/heads/$branch")" != "$head" ]; then
+  echo "エラー: 確かめた後にブランチ $branch が別の commit を指すようになったので、ブランチを消さない" >&2
+  exit 1
+fi
 
 if [ "$rc" = 2 ]; then
   echo "remote のブランチ $branch は既に無い"
