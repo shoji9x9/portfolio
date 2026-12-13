@@ -78,14 +78,19 @@ export function runScript(
   return { ...res, out: `${res.stdout}${res.stderr}` };
 }
 
+/** PATH にある name を探し、bin に同じ名前のリンクを置く（pathWithOnlyBash の bin に、要るコマンドを足す）。 */
+export function linkCommand(bin: string, name: string) {
+  const dirs = (process.env["PATH"] ?? "").split(delimiter);
+  const found = dirs.map((dir) => join(dir, name)).find((path) => existsSync(path));
+  if (found === undefined) throw new Error(`PATH に ${name} が無い`);
+  symlinkSync(found, join(bin, name));
+}
+
 /**
  * bin に bash だけを置き、PATH をその bin だけにする環境変数を返す（jq などのコマンドが無いホストを作る）。
  * runScript の env に渡す。
  */
 export function pathWithOnlyBash(bin: string): NodeJS.ProcessEnv {
-  const dirs = (process.env["PATH"] ?? "").split(delimiter);
-  const bash = dirs.map((dir) => join(dir, "bash")).find((path) => existsSync(path));
-  if (bash === undefined) throw new Error("PATH に bash が無い");
-  symlinkSync(bash, join(bin, "bash"));
+  linkCommand(bin, "bash");
   return { PATH: bin };
 }
