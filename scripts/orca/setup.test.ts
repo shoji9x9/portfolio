@@ -328,7 +328,7 @@ test("エージェントを起動できなければ、手で送る指示を警�
   expect(res.stderr).toContain(`/issue-start ${ISSUE_URL}`);
 });
 
-// timeout が無いホスト（coreutils を入れていない macOS など）では、上限を置かないので確かめられない。
+// timeout が無いホスト（coreutils を入れていない macOS など）では、起動しないので確かめられない。
 const hasTimeout = spawnSync("sh", ["-c", "command -v timeout"]).status === 0;
 
 test.skipIf(!hasTimeout)(
@@ -343,7 +343,7 @@ test.skipIf(!hasTimeout)(
   },
 );
 
-test("timeout が無ければ、警告を出し、上限を置かずにエージェントを起動する", () => {
+test("timeout が無ければ、エージェントを起動せずに、手で送る指示を警告に出して 0 で終わる", () => {
   const fx = makeRepo();
   // timeout だけを除いた PATH を作る。setup.sh と偽の CLI が使うほかのコマンドは、元の場所へのリンクで残す。
   const env = pathWithOnlyBash(fx.bin);
@@ -352,6 +352,7 @@ test("timeout が無ければ、警告を出し、上限を置かずにエージ
   }
   const res = run(fx, env);
   expect(res.status, res.out).toBe(0);
-  expect(res.stderr).toContain("警告: timeout が無い");
-  expect(launched(fx, res)).toBe(true);
+  expect(res.stderr).toContain("警告: timeout が無く");
+  expect(res.stderr).toContain(`/issue-start ${ISSUE_URL}`);
+  expect(res.calls).not.toContain("agent launch");
 });
