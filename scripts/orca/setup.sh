@@ -116,17 +116,18 @@ esac
 # --surface を付けないので、エージェントを Chat と CLI のどちらで起動するかは、Orca の設定に従う。
 # launch がセットアップの終わりを待つと、セットアップが launch を待って止まるので、上限を置く。
 # 上限は coreutils の timeout で切る。timeout が無い環境（coreutils を入れていない macOS など）では、上限なしで起動する。
+# TERM で終わらない launch でセットアップが止まらないよう、-k で 5 秒後に KILL する（そのときの終了コードは 137）。
 launch_timeout="${ORCA_SETUP_LAUNCH_TIMEOUT:-60}"
 launch=("$orca_cli" agent launch --agent "$agent" --worktree "path:$worktree" --prompt "$prompt" --json)
 if command -v timeout >/dev/null; then
-  launch=(timeout "$launch_timeout" "${launch[@]}")
+  launch=(timeout -k 5 "$launch_timeout" "${launch[@]}")
 else
   echo "警告: timeout が無いので、上限を置かずに $agent を起動する" >&2
 fi
 rc=0
 "${launch[@]}" >/dev/null || rc=$?
 if [ "$rc" != 0 ]; then
-  if [ "$rc" = 124 ]; then
+  if [ "$rc" = 124 ] || [ "$rc" = 137 ]; then
     reason="$launch_timeout 秒待っても終わらない"
   else
     reason="終了コード $rc"

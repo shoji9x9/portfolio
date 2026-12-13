@@ -67,7 +67,7 @@ git が無視するファイルは、新しいワークスペースに入らな�
    指示は、Claude Code なら `/issue-start <Issue の URL>`、Codex なら `$issue-start <Issue の URL>` にする。
    `--surface` を付けないので、Chat と CLI のどちらで起動するかは、Orca のエージェントの設定に従う。
    セットアップの中から呼んだ `orca agent launch` がセットアップの終わりを待つと、セットアップが止まるので、起動を待つ時間に上限を置く。
-   上限は環境変数 `ORCA_SETUP_LAUNCH_TIMEOUT`（秒。既定 60）で変えられ、`timeout` で切る。
+   上限は環境変数 `ORCA_SETUP_LAUNCH_TIMEOUT`（秒。既定 60）で変えられ、`timeout` で切る（TERM で終わらなければ 5 秒後に KILL する）。
    `timeout` が無い環境（coreutils を入れていない macOS など）では、警告を出して上限なしで起動する。そのとき launch が終わらなければ、セットアップも終わらない。
 
 失敗したときの扱いは、次のとおりである。

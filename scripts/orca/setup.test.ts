@@ -3,6 +3,7 @@
 //
 // mise と orca は偽の CLI に差し替え、呼ばれた引数をログに残す。git は本物を使い、使い捨てのリポジトリで実行する。
 // Issue を開く処理は画面の補助なので、取得や表示に失敗しても 0 で終わることを確かめる。
+import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -327,14 +328,20 @@ test("エージェントを起動できなければ、手で送る指示を警�
   expect(res.stderr).toContain(`/issue-start ${ISSUE_URL}`);
 });
 
-test("エージェントの起動が上限までに終わらなければ、待つのをやめ、警告を出して 0 で終わる", () => {
-  const fx = makeRepo();
-  const started = Date.now();
-  const res = run(fx, { FAKE_LAUNCH_SLEEP: "10", ORCA_SETUP_LAUNCH_TIMEOUT: "1" });
-  expect(res.status, res.out).toBe(0);
-  expect(res.stderr).toContain("警告: claude を起動できなかった（1 秒待っても終わらない）");
-  expect(Date.now() - started).toBeLessThan(8_000);
-});
+// timeout が無いホスト（coreutils を入れていない macOS など）では、上限を置かないので確かめられない。
+const hasTimeout = spawnSync("sh", ["-c", "command -v timeout"]).status === 0;
+
+test.skipIf(!hasTimeout)(
+  "エージェントの起動が上限までに終わらなければ、待つのをやめ、警告を出して 0 で終わる",
+  () => {
+    const fx = makeRepo();
+    const started = Date.now();
+    const res = run(fx, { FAKE_LAUNCH_SLEEP: "10", ORCA_SETUP_LAUNCH_TIMEOUT: "1" });
+    expect(res.status, res.out).toBe(0);
+    expect(res.stderr).toContain("警告: claude を起動できなかった（1 秒待っても終わらない）");
+    expect(Date.now() - started).toBeLessThan(8_000);
+  },
+);
 
 test("timeout が無ければ、警告を出し、上限を置かずにエージェントを起動する", () => {
   const fx = makeRepo();
