@@ -32,6 +32,10 @@ if [ "$rc" = 0 ]; then
   # ワークスペースを作った時刻（ミリ秒）。無ければ空にし、ブランチを残す。
   created_ms="$(printf '%s' "$refs" | jq -r '.result.worktree.createdAt // empty | numbers | floor')" || rc=$?
 fi
+if [ "$rc" = 0 ]; then
+  # 作成の画面で選んだエージェント。選ばずに作ったときは空にする（最後の issue-start の起動で使う）。
+  agent="$(printf '%s' "$refs" | jq -r '.result.worktree.createdWithAgent // empty | strings')" || rc=$?
+fi
 if [ "$rc" != 0 ]; then
   echo "警告: ワークスペースに紐付いた Issue を取得できないので、ブランチを残し、内蔵ブラウザのタブを開かず、issue-start を始めるエージェントも起動しない: $(cat "$err_file") $refs" >&2
   exit 0
@@ -95,16 +99,7 @@ fi
 # Issue の一覧から作ると、Orca はエージェントのチャットの入力欄に Issue の URL を入れるだけで送らず、orca.yaml の issueCommand も使わない。
 # そのチャットは、最初のメッセージを送るまでエージェントのセッションにならず（orca agent list に出ない）、orca agent send で送れない。
 # そのため、同じエージェントを orca agent launch で別に起動する（shoji9x9/quipcam#224、Orca 1.4.302 で確かめた）。
-# 選んだエージェントは、Orca がワークスペースに記録する createdWithAgent で決める。
-rc=0
-worktree_json="$("$orca_cli" worktree show --worktree "path:$worktree" --json 2>"$err_file")" || rc=$?
-if [ "$rc" = 0 ]; then
-  agent="$(printf '%s' "$worktree_json" | jq -r '.result.worktree.createdWithAgent | strings' 2>"$err_file")" || rc=$?
-fi
-if [ "$rc" != 0 ]; then
-  echo "警告: ワークスペースを作ったエージェントを取得できないので、issue-start を始めるエージェントを起動しない: $(cat "$err_file")" >&2
-  exit 0
-fi
+# 選んだエージェントは、Orca がワークスペースに記録する createdWithAgent で決める（冒頭の reference list の出力から読んだ）。
 case "$agent" in
   claude) prompt="/issue-start $url" ;;
   codex) prompt="\$issue-start $url" ;;
