@@ -28,7 +28,7 @@
     "react:doctor": "bash scripts/react-doctor-gate.sh"
   },
   "dependencies": {
-    "@tanstack/react-router": "^1.170.46",
+    "@tanstack/react-router": "^1.171.0",
     "clsx": "^2.1.1",
     "inter-ui": "3.19.3",
     "react": "^19.3.1",
