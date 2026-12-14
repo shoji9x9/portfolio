@@ -225,6 +225,9 @@ node 26.14.0・pnpm 12.25.1・viteplus 1.8.0。本体を複製した一時ディ
 
 PR #220 で 1.7.0 を見送った理由（依存の `tsrs@7.1.0-beta.tsrs2` が trust policy で拒否された）は、`tsrs` が
 CLI 側（`vite-plus`）の依存でプロジェクトには入らないため、1.8.0 では当たらなかった（lockfile に `tsrs` は無い）。
+viteplus 1.9.0（core 8.4.0）からは core が `tsrs` を **optional な peerDependency** として宣言するため、
+lockfile の core のエントリーに `tsrs` の名前が現れる。ただし optional peer なので解決・導入はされない
+（2026-12-14 に `node_modules/tsrs` が無いことと、`pnpm install --frozen-lockfile` が通ることを確認）。
 
 エイリアス先は MIT で、`pnpm audit signatures` と `license:check` も通る。
 
