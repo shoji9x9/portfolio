@@ -41,7 +41,7 @@ jobs:
       # mise を用意する（mise.toml を読み込む）。バージョン解決は mise.toml の
       # minimum_release_age（7 日）を尊重する。
       - name: Set up mise tools
-        uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
           cache: true
 
