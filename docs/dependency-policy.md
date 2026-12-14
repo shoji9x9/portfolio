@@ -159,7 +159,7 @@ Issue に出す。採否の判断は上の経緯を踏まえ、Dependabot の対
 `viteplus`（vp CLI）が**要求する core の版**と完全一致させる（範囲指定にしない）。
 
 ```json
-"vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001"
+"vite": "npm:@voidzero-dev/vite-plus-core@8.4.0"
 ```
 
 要求する版は、CLI 自身の `package.json`（npm パッケージ `vite-plus`）の `dependencies.vite` に書かれている。
