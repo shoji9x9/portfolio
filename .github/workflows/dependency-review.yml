@@ -1,17 +1,14 @@
 name: Dependency Review
 
 on:
-  # PR の内容ではなく base branch のポリシーと生成スクリプトを使う。
-  pull_request_target:
+  # GitHub は公開リポジトリの pull_request_target を既定で遮断するため使わない（Issue #260）。
+  # paths は付けない。Actions だけの更新も検査し、このワークフロー自身の変更も PR 上で動かして確かめる。
+  # dependabot-automerge.yml は全 PR で起動する前提で完了を待つので、絞るなら両方を変える。
+  pull_request:
     types: [opened, reopened, synchronize]
-    paths:
-      - "package.json"
-      - "pnpm-lock.yaml"
-      - "pnpm-workspace.yaml"
 
 permissions:
   contents: read
-  pull-requests: read
 
 concurrency:
   group: dependency-review-${{ github.event.pull_request.number }}
@@ -24,12 +21,12 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
-      pull-requests: read
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # PR の内容ではなく base branch のポリシーと生成スクリプトを使う。
           ref: ${{ github.event.pull_request.base.sha }}
       - name: Set up mise tools
         uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0

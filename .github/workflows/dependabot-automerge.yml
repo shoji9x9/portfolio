@@ -1,9 +1,14 @@
 name: Dependabot auto-merge
 
-# pull_request_target grants the write token required to merge Dependabot PRs.
-# This workflow never checks out or executes PR-controlled code.
+# GitHub は公開リポジトリの pull_request_target を既定で遮断するため、pull_request で動かす（Issue #260）。
+# Dependabot が起動した pull_request の GITHUB_TOKEN は既定で読み取り専用だが、permissions で引き上げられる。
+# https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#permissions-for-workflow-runs-triggered-by-dependabot
+#
+# pull_request は PR のマージコミット側のワークフロー定義で動く。つまり Dependabot が uses: の版を上げる PR では、
+# マージ前の新しい版の Action が実行される。そのため外部 Action を使う判定は読み取り専用の evaluate に置き、
+# 書き込み権限を持つ auto-merge では外部 Action も checkout も使わない。
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, reopened, synchronize]
 
 permissions: {}
@@ -13,14 +18,15 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  auto-merge:
+  evaluate:
     if: github.event.pull_request.user.login == 'dependabot[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     permissions:
       actions: read
-      contents: write
-      pull-requests: write
+      pull-requests: read
+    outputs:
+      ready: ${{ steps.gates.outputs.ready }}
     steps:
       - name: Read Dependabot metadata
         id: metadata
@@ -44,21 +50,15 @@ jobs:
             // それでも "npm" を許容リストに残すのは、将来 fetch-metadata の表記が変わったときに
             // 再び全 PR が黙って対象外へ落ちるのを避けるため。許容を広げても、後続の
             // dependencyType / updateType の判定は変わらないので安全側は保たれる。
-            const NPM = ["npm", "npm_and_yarn"];
-            const ACTIONS = ["github_actions"];
+            const ECOSYSTEMS = ["npm", "npm_and_yarn", "github_actions"];
             const eligible = updates.length > 0 && updates.every((update) => {
-              if (![...NPM, ...ACTIONS].includes(update.packageEcosystem)) return false;
+              if (!ECOSYSTEMS.includes(update.packageEcosystem)) return false;
               if (!["direct:production", "direct:development"].includes(update.dependencyType)) return false;
               if (update.updateType === "version-update:semver-patch") return true;
               return update.updateType === "version-update:semver-minor"
                 && /^[1-9][0-9]*\./.test(update.newVersion);
             });
-            // Dependency Review は package.json / pnpm-lock.yaml / pnpm-workspace.yaml の変更でのみ
-            // 起動する（dependency-review.yml の paths）。それらに触れない Actions のみの更新で
-            // 完了を待つと、起動しないワークフローを待ち続けてタイムアウトする。
-            const needsDependencyReview = updates.some((update) => NPM.includes(update.packageEcosystem));
             process.stdout.write("eligible=" + eligible + "\n");
-            process.stdout.write("needs-dependency-review=" + needsDependencyReview + "\n");
           ' >> "$GITHUB_OUTPUT"
       - name: Wait for CI and dependency review
         id: gates
@@ -66,20 +66,19 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          NEEDS_DEPENDENCY_REVIEW: ${{ steps.policy.outputs.needs-dependency-review }}
         run: |
           set -euo pipefail
 
           remaining=120
           while [ "$remaining" -gt 0 ]; do
-            runs="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs?head_sha=${HEAD_SHA}&per_page=100")"
-            ci="$(printf '%s' "$runs" | jq -r '[.workflow_runs[] | select(.name == "CI") | .conclusion][0] // empty')"
-            if [ "$NEEDS_DEPENDENCY_REVIEW" = "true" ]; then
-              dependency_review="$(printf '%s' "$runs" | jq -r '[.workflow_runs[] | select(.name == "Dependency Review") | .conclusion][0] // empty')"
-            else
-              # 起動しないワークフローは待たない（依存マニフェストに触れない更新）。
-              dependency_review="success"
+            # API の一時的な失敗では止めず、次の周回で取り直す。失敗が続けば timeout となりマージしない。
+            if ! runs="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs?head_sha=${HEAD_SHA}&per_page=100")"; then
+              echo "Failed to list workflow runs; retrying."
+              runs='{"workflow_runs":[]}'
             fi
+            ci="$(printf '%s' "$runs" | jq -r '[.workflow_runs[] | select(.name == "CI") | .conclusion][0] // empty')"
+            # dependency-review.yml は paths を持たず全 PR で起動するので、更新の種類によらず待つ。
+            dependency_review="$(printf '%s' "$runs" | jq -r '[.workflow_runs[] | select(.name == "Dependency Review") | .conclusion][0] // empty')"
 
             if [ "$ci" = "success" ] && [ "$dependency_review" = "success" ]; then
               echo "ready=true" >> "$GITHUB_OUTPUT"
@@ -107,24 +106,15 @@ jobs:
           echo "ready=false" >> "$GITHUB_OUTPUT"
           echo "reason=timeout" >> "$GITHUB_OUTPUT"
           exit 0
-      - name: Merge eligible update
-        id: merge
-        if: steps.policy.outputs.eligible == 'true' && steps.gates.outputs.ready == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          PR_URL: ${{ github.event.pull_request.html_url }}
-        run: gh pr merge --merge --match-head-commit "$HEAD_SHA" "$PR_URL"
       # 結末を必ずジョブサマリーへ残す。判定・ゲートのどちらで止まってもジョブ自体は success で
-      # 終わるため、これが無いと「対象外で何もしなかった」と「マージした」を外から区別できない。
+      # 終わるため、これが無いと「対象外で何もしなかった」と「条件を満たした」を外から区別できない。
       - name: Report outcome
         if: always()
         env:
           UPDATES: ${{ steps.metadata.outputs.updated-dependencies-json }}
           ELIGIBLE: ${{ steps.policy.outputs.eligible }}
-          NEEDS_DEPENDENCY_REVIEW: ${{ steps.policy.outputs.needs-dependency-review }}
+          READY: ${{ steps.gates.outputs.ready }}
           GATE_REASON: ${{ steps.gates.outputs.reason }}
-          MERGE_OUTCOME: ${{ steps.merge.outcome }}
         run: |
           node -e '
             const lines = ["### Dependabot auto-merge", ""];
@@ -149,13 +139,41 @@ jobs:
               lines.push("**結果: 更新内容を取得できず、自動マージしていない**（fetch-metadata の出力が空か不正）。手動でレビューしてください。");
             } else if (!eligible) {
               lines.push("**結果: 自動マージの対象外**（patch、またはメジャー 1 以上のマイナーの直接依存のみが対象）。手動でレビューしてください。");
-            } else if (process.env.MERGE_OUTCOME === "success") {
-              lines.push("**結果: 自動マージした。**");
+            } else if (process.env.READY === "true") {
+              lines.push("**結果: 条件を満たした。** マージの成否は auto-merge ジョブを参照してください。");
             } else {
               const reason = process.env.GATE_REASON || "unknown";
               lines.push("**結果: 対象だがマージしていない**（ゲート: " + reason + "）。手動でレビューしてください。");
             }
-            lines.push("");
-            lines.push("Dependency Review を待った: " + (process.env.NEEDS_DEPENDENCY_REVIEW || "false"));
             require("node:fs").appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join("\n") + "\n");
           '
+
+  auto-merge:
+    needs: evaluate
+    if: needs.evaluate.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # マージに必要な権限（公式の自動マージ例と同じ組）。ここに uses: を足さない（冒頭の理由）。
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Merge eligible update
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        run: |
+          # このワークフローを変える PR（fetch-metadata の更新）では、マージ前の新しい版が自分の可否を
+          # 判定している。evaluate の結果を信用できないので、外部 Action の動かないこのジョブで止める。
+          changed="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/files" --jq '.[].filename')"
+          if grep -qxF ".github/workflows/dependabot-automerge.yml" <<< "$changed"; then
+            echo "**結果: 自動マージしていない**（自動マージのワークフロー自身を変更する PR）。手動でレビューしてください。" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if ! gh pr merge --merge --match-head-commit "$HEAD_SHA" "$PR_URL"; then
+            echo "**結果: マージに失敗した。** 原因はこのジョブのログを参照し、手動でレビューしてください。" >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          echo "**結果: 自動マージした。**" >> "$GITHUB_STEP_SUMMARY"
