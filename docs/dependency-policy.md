@@ -159,7 +159,7 @@ Issue に出す。採否の判断は上の経緯を踏まえ、Dependabot の対
 `viteplus`（vp CLI）が**要求する core の版**と完全一致させる（範囲指定にしない）。
 
 ```json
-"vite": "npm:@voidzero-dev/vite-plus-core@8.4.0"
+"vite": "npm:@voidzero-dev/vite-plus-core@8.4.2000"
 ```
 
 要求する版は、CLI 自身の `package.json`（npm パッケージ `vite-plus`）の `dependencies.vite` に書かれている。
@@ -228,6 +228,9 @@ CLI 側（`vite-plus`）の依存でプロジェクトには入らないため�
 viteplus 1.9.0（core 8.4.0）からは core が `tsrs` を **optional な peerDependency** として宣言するため、
 lockfile の core のエントリーに `tsrs` の名前が現れる。ただし optional peer なので解決・導入はされない
 （2026-12-14 に `node_modules/tsrs` が無いことと、`pnpm install --frozen-lockfile` が通ることを確認）。
+viteplus 1.10.0（core 8.4.2000）からは core が `tsrs` を**通常の依存**として持つため、プロジェクトにも導入される
+（2026-12-21、pnpm 12.29.0 で `pnpm why tsrs` に core 経由の `tsrs@7.1.0-rc.1` が出ることと、`pnpm install` の
+supply-chain ポリシーの検査・`license:check`（Apache-2.0）が通ることを確認。Issue #258）。
 
 エイリアス先は MIT で、`pnpm audit signatures` と `license:check` も通る。
 
