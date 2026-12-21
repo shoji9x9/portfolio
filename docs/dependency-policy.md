@@ -16,6 +16,28 @@
 - CI の Dependency Review、ライセンス検査、Dependabot による更新を維持する。AGPL 等のリスクがあるライセンスは許可しない。
 - 依存更新であっても、更新内容とライセンスを確認し、通常の品質チェックを通す。
 
+## Dependabot の自動マージ
+
+Dependabot の PR は、次をすべて満たすと merge commit で自動マージする。1 つでも満たさないか、判定できなければ、人がレビューしてマージする。
+
+- 含まれる更新がすべて直接依存（npm / GitHub Actions）で、patch か、更新後のメジャーが 1 以上の minor である。
+- CI と Dependency Review が成功している。
+- 下の表のワークフローを 1 つも変更していない（Issue #264）。
+
+| 手動マージにするワークフロー                                  | 理由                                                         |
+| ------------------------------------------------------------- | ------------------------------------------------------------ |
+| `ci.yml` / `dependency-review.yml`                            | 自動マージが成功を待つ検査。検査する仕組み自体が変わる       |
+| `actions-lint.yml`                                            | ワークフロー自体の検査                                       |
+| `dependabot-automerge.yml` / `dependabot-automerge-merge.yml` | 自動マージの判定と、書き込み権限でのマージ                   |
+| `deploy.yml`                                                  | 本番デプロイ。更新する Action が Cloudflare の secret を扱う |
+
+検査と判定は PR 側の定義と更新後の Action で動くため、これらを変える PR では成功を信用できない。
+`deploy.yml` は Dependabot の PR では Preview も本番も動かないので、更新後の Action はマージ後の本番で初めて実行される。
+`outdated.yml` と `ignored-advisories.yml` は PR の合否を決めない週次の通知なので、対象に含めない。
+
+表との照合は、`main` の定義で動く `dependabot-automerge-merge.yml` で行い、該当したファイルをジョブサマリーに残す。
+GitHub Actions の更新は、ほぼすべてがこれに当たる。npm の更新はワークフローを変えないので、この条件の影響を受けない。
+
 ## pnpm 12 系の採用経緯
 
 pnpm 本体は `mise.toml` の `minimum_release_age`（7 日）を満たす 12 系の最新を採る
