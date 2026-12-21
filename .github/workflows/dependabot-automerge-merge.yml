@@ -1,0 +1,59 @@
+name: Dependabot auto-merge (merge)
+
+# dependabot-automerge.yml が条件を満たすと判定した PR をマージする。
+# workflow_run は常に main の定義で動くため、書き込み権限を持つ処理を PR 側から差し替えられない。
+# この性質を保つため、ここでは外部 Action も checkout も使わない。
+on:
+  workflow_run:
+    workflows: ["Dependabot auto-merge"]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  auto-merge:
+    # Dependabot 以外の PR では判定側が skipped になるので、ここで落ちる。
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Merge eligible update
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          PR_NUMBER: ${{ github.event.workflow_run.pull_requests[0].number }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          # どの経路で終わっても結末をサマリーへ残す。途中のコマンドの失敗は既定の文言になる。
+          outcome="**結果: 処理が途中で失敗し、自動マージしていない。** 原因はこのジョブのログを参照してください。"
+          trap 'printf "PR #%s: %s\n" "$PR_NUMBER" "$outcome" >> "$GITHUB_STEP_SUMMARY"' EXIT
+
+          ready="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${RUN_ID}/jobs" --jq '[.jobs[] | select(.name == "ready") | .conclusion][0] // "missing"')"
+          if [ "$ready" != "success" ]; then
+            outcome="**結果: 条件を満たさず、自動マージしていない**（ready: ${ready}）。理由は Dependabot auto-merge の実行を参照してください。"
+            exit 0
+          fi
+
+          author="$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}" --jq '.user.login')"
+          if [ "$author" != "dependabot[bot]" ]; then
+            outcome="**結果: Dependabot の PR ではないため、自動マージしていない。**"
+            exit 0
+          fi
+
+          # 判定のワークフローを変える PR（fetch-metadata の更新など）では、判定が PR 側の定義で行われている。
+          # 変えていなければ main と同じ定義なので、ready を信用できる。
+          changed="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/files" --jq '.[].filename')"
+          if grep -qxF ".github/workflows/dependabot-automerge.yml" <<< "$changed"; then
+            outcome="**結果: 判定のワークフロー自身を変更する PR のため、自動マージしていない。** 手動でレビューしてください。"
+            exit 0
+          fi
+
+          gh pr merge "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --merge --match-head-commit "$HEAD_SHA"
+          outcome="**結果: 自動マージした。**"

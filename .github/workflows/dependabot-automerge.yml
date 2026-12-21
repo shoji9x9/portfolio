@@ -1,12 +1,10 @@
 name: Dependabot auto-merge
 
+# Dependabot PR が自動マージの条件を満たすかを、読み取り権限だけで判定する。
 # GitHub は公開リポジトリの pull_request_target を既定で遮断するため、pull_request で動かす（Issue #260）。
-# Dependabot が起動した pull_request の GITHUB_TOKEN は既定で読み取り専用だが、permissions で引き上げられる。
-# https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#permissions-for-workflow-runs-triggered-by-dependabot
-#
-# pull_request は PR のマージコミット側のワークフロー定義で動く。つまり Dependabot が uses: の版を上げる PR では、
-# マージ前の新しい版の Action が実行される。そのため外部 Action を使う判定は読み取り専用の evaluate に置き、
-# 書き込み権限を持つ auto-merge では外部 Action も checkout も使わない。
+# pull_request は PR のマージコミット側の定義と、更新後の Action で動く。そのため書き込み権限はここで使わず、
+# マージは main の定義で動く dependabot-automerge-merge.yml が行う。
+# そのワークフローは、このファイルの name と ready ジョブの名前を参照する。
 on:
   pull_request:
     types: [opened, reopened, synchronize]
@@ -140,7 +138,7 @@ jobs:
             } else if (!eligible) {
               lines.push("**結果: 自動マージの対象外**（patch、またはメジャー 1 以上のマイナーの直接依存のみが対象）。手動でレビューしてください。");
             } else if (process.env.READY === "true") {
-              lines.push("**結果: 条件を満たした。** マージの成否は auto-merge ジョブを参照してください。");
+              lines.push("**結果: 条件を満たした。** マージの成否は Dependabot auto-merge (merge) の実行を参照してください。");
             } else {
               const reason = process.env.GATE_REASON || "unknown";
               lines.push("**結果: 対象だがマージしていない**（ゲート: " + reason + "）。手動でレビューしてください。");
@@ -148,32 +146,13 @@ jobs:
             require("node:fs").appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join("\n") + "\n");
           '
 
-  auto-merge:
+  # 条件を満たしたことを、このジョブが success で終わることで伝える（満たさなければ skipped）。
+  ready:
     needs: evaluate
     if: needs.evaluate.outputs.ready == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    # マージに必要な権限（公式の自動マージ例と同じ組）。ここに uses: を足さない（冒頭の理由）。
-    permissions:
-      contents: write
-      pull-requests: write
+    permissions: {}
     steps:
-      - name: Merge eligible update
-        env:
-          GH_TOKEN: ${{ github.token }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          PR_URL: ${{ github.event.pull_request.html_url }}
-        run: |
-          # このワークフローを変える PR（fetch-metadata の更新）では、マージ前の新しい版が自分の可否を
-          # 判定している。evaluate の結果を信用できないので、外部 Action の動かないこのジョブで止める。
-          changed="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/files" --jq '.[].filename')"
-          if grep -qxF ".github/workflows/dependabot-automerge.yml" <<< "$changed"; then
-            echo "**結果: 自動マージしていない**（自動マージのワークフロー自身を変更する PR）。手動でレビューしてください。" >> "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
-          if ! gh pr merge --merge --match-head-commit "$HEAD_SHA" "$PR_URL"; then
-            echo "**結果: マージに失敗した。** 原因はこのジョブのログを参照し、手動でレビューしてください。" >> "$GITHUB_STEP_SUMMARY"
-            exit 1
-          fi
-          echo "**結果: 自動マージした。**" >> "$GITHUB_STEP_SUMMARY"
+      - name: Signal readiness
+        run: echo "Ready to merge."

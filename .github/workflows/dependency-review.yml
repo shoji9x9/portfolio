@@ -26,7 +26,8 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          # PR の内容ではなく base branch のポリシーと生成スクリプトを使う。
+          # ポリシーと生成スクリプトは base branch のものを使う。ワークフロー定義は PR 側で動くため、
+          # このファイルを変える PR では検査の内容が変わり得る（差分をレビューで確かめる）。
           ref: ${{ github.event.pull_request.base.sha }}
       - name: Set up mise tools
         uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
