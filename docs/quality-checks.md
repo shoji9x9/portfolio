@@ -36,7 +36,7 @@
 | pnpm audit signatures          | レジストリ署名検証               | –                        | –        | ✓（`supply-chain`）                        | 依存全体                                                                                                                             |
 | pnpm peers check               | peer 不一致検出                  | –                        | –        | ✓（`ci.yml` の `check`）                   | 依存全体                                                                                                                             |
 | check-licenses.ts              | ライセンス（GPL/AGPL/SSPL 拒否） | –                        | –        | ✓（`supply-chain`）                        | 依存全体（`pnpm licenses`）                                                                                                          |
-| Dependency Review              | 依存差分の脆弱性・ライセンス     | –                        | –        | ✓（依存マニフェスト変更 PR）               | `package.json` / `pnpm-lock.yaml` / `pnpm-workspace.yaml`                                                                            |
+| Dependency Review              | 依存差分の脆弱性・ライセンス     | –                        | –        | ✓（全 PR）                                 | 依存差分（npm / GitHub Actions）                                                                                                     |
 
 ## CI ジョブ構成
 
@@ -51,8 +51,10 @@
   修正版の公開または取り下げを Issue で通知する。pnpm が読んだ一覧とファイルの記載数が食い違うか、API が失敗したらジョブを失敗させる。
   記載が 0 件だと件数照合は pnpm の設定キーの変化を落とせないため、ダミーを 1 件書いた一時設定を `pnpm -C` で読ませる自己検査を先に行う
   （pnpm を上げるたびの手作業の実測は不要）。
-- `dependency-review.yml`: 依存マニフェスト変更 PR の既知脆弱性・拒否ライセンスを検査する。拒否ライセンスは `.github/license-policy.json` を正本としてローカル検査と共有する。
-- `dependabot-automerge.yml`: 対象の Dependabot PR が CI と Dependency Review を通過した場合だけ merge commit で自動マージする。
+- `dependency-review.yml`: 全 PR の依存差分（npm / GitHub Actions）の既知脆弱性・拒否ライセンスを検査する。拒否ライセンスは `.github/license-policy.json` を正本としてローカル検査と共有する。
+- `dependabot-automerge.yml`: Dependabot PR が自動マージの対象で、CI と Dependency Review を通過したかを読み取り権限だけで判定する。
+- `dependabot-automerge-merge.yml`: 判定を通過した PR を merge commit で自動マージする。`workflow_run` により main の定義で動き、
+  PR 側の定義や更新後の Action に書き込み権限を渡さない。判定のワークフロー自身を変更する PR（`dependabot/fetch-metadata` の更新）は自動マージしない。
 
 ## パリティスイート（Playwright）の実行
 
