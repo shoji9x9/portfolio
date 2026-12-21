@@ -56,6 +56,8 @@
 - `dependabot-automerge-merge.yml`: 判定を通過した PR を merge commit で自動マージする。`workflow_run` により main の定義で動き、
   PR 側の定義や更新後の Action に書き込み権限を渡さない。検査・自動マージ・本番デプロイのワークフローを変更する PR は自動マージしない
   （対象と理由は [dependency-policy.md](dependency-policy.md)「Dependabot の自動マージ」）。
+  `GITHUB_TOKEN` によるマージは `push` のワークフローを起動しないので、マージの成功後に `ci.yml` と `deploy.yml` を `workflow_dispatch` で `main` に対して起動する。
+  起動に失敗したら、このワークフローを失敗させる。
 
 ## パリティスイート（Playwright）の実行
 

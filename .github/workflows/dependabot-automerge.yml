@@ -75,7 +75,8 @@ jobs:
               echo "Failed to list workflow runs; retrying."
               runs='{"workflow_runs":[]}'
             fi
-            ci="$(printf '%s' "$runs" | jq -r '[.workflow_runs[] | select(.name == "CI") | .conclusion][0] // empty')"
+            # CI は workflow_dispatch でも起動できる。手動の実行を PR の検査結果と取り違えないよう event で絞る。
+            ci="$(printf '%s' "$runs" | jq -r '[.workflow_runs[] | select(.name == "CI" and .event == "pull_request") | .conclusion][0] // empty')"
             # dependency-review.yml は paths を持たず全 PR で起動するので、更新の種類によらず待つ。
             dependency_review="$(printf '%s' "$runs" | jq -r '[.workflow_runs[] | select(.name == "Dependency Review") | .conclusion][0] // empty')"
 

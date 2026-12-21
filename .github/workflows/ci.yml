@@ -1,6 +1,6 @@
 name: CI
 
-# PR と main への push で、静的解析・型検査・テスト・ビルド・秘密情報スキャン・
+# PR・main への push・自動マージ後の起動（workflow_dispatch）で、静的解析・型検査・テスト・ビルド・秘密情報スキャン・
 # ライセンス検査を実行する。
 # 時間短縮のため、各チェックを GitHub Actions ネイティブの step 並列（parallel:）で実行する。
 # 注: actionlint(v1.7.12) は parallel: 構文に未対応のため、.github/actionlint.yaml で
@@ -10,6 +10,8 @@ on:
     branches:
       - main
   pull_request:
+  # 自動マージの後に dependabot-automerge-merge.yml が起動する（GITHUB_TOKEN のマージでは push が起動しない）。
+  workflow_dispatch:
 
 # 最小権限（読み取りのみ）。
 permissions:

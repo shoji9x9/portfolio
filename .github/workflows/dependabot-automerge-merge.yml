@@ -20,7 +20,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
-      actions: read
+      # マージ後の CI と Deploy の起動に write が要る。
+      actions: write
       contents: write
       pull-requests: write
     steps:
@@ -49,9 +50,21 @@ jobs:
             exit 1
           fi
 
-          author="$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}" --jq '.user.login')"
+          pull="$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}" --jq '"\(.user.login) \(.state)"')"
+          read -r author state <<< "$pull"
           if [ "$author" != "dependabot[bot]" ]; then
             outcome="**結果: Dependabot の PR ではないため、自動マージしていない。**"
+            exit 0
+          fi
+
+          # マージ済みの PR に gh pr merge を実行しても成功扱いになり、後段が CI と Deploy を余分に起動する。
+          if [ "$state" != "open" ]; then
+            # 再実行では、前回の試行がマージした後に起動で失敗した可能性がある。成功で終えると起動漏れが隠れる。
+            if [ "$GITHUB_RUN_ATTEMPT" -gt 1 ]; then
+              outcome="**結果: PR がすでに閉じており、再実行では CI と Deploy を起動しない。** 前回の試行がマージしていた場合は、main で両方が動いたかを確かめ、動いていなければ手動で起動してください。"
+              exit 1
+            fi
+            outcome="**結果: PR がすでに閉じているため、自動マージしていない。**"
             exit 0
           fi
 
@@ -73,5 +86,19 @@ jobs:
             exit 0
           fi
 
+          outcome="**結果: マージに失敗したか、成否を確認できていない。** PR の状態を確かめ、マージ済みなら main で CI と Deploy を手動で起動してください。"
           gh pr merge "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --merge --match-head-commit "$HEAD_SHA"
-          outcome="**結果: 自動マージした。**"
+          outcome="**結果: 自動マージしたが、CI と Deploy の起動を終えていない。** main で手動で起動してください。"
+
+          # GITHUB_TOKEN によるマージは push のワークフローを起動しないので、ここで起動する（Issue #263）。
+          # main の push で動くワークフローを増やしたら、ここに足すかを見直す。Actions Lint は
+          # PR 側でも同じ変更に対して動くので起動しない（自動マージはその成功を待たない）。
+          failed=""
+          for workflow in ci.yml deploy.yml; do
+            gh workflow run "$workflow" --repo "$GITHUB_REPOSITORY" --ref main || failed+=" ${workflow}"
+          done
+          if [ -n "$failed" ]; then
+            outcome="**結果: 自動マージしたが、main で起動できなかったワークフローがある**（${failed# }）。原因はこのジョブのログを参照し、手動で起動してください。"
+            exit 1
+          fi
+          outcome="**結果: 自動マージし、main の CI と Deploy を起動した。** それぞれの成否は各ワークフローの実行を参照してください。"

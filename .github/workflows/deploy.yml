@@ -5,6 +5,9 @@ on:
   push:
     branches:
       - main
+  # 自動マージの後に dependabot-automerge-merge.yml が起動する（GITHUB_TOKEN のマージでは push が起動しない）。
+  # 任意の ref を指定して起動できるので、production ジョブの ref の条件を外さない。
+  workflow_dispatch:
 
 permissions:
   contents: read
