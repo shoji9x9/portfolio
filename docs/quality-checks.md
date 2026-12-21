@@ -47,7 +47,7 @@
 - `actions-lint.yml`: `actionlint` + `ghalint` + `pinact --check`（`.github/workflows/**` 変更時）。
 - `outdated.yml`: 週次で `mise outdated` を検出し Issue で通知。minor/patch とメジャーを節に分けて両方通知する
   （メジャーを落とすと Dependabot だけがメジャー PR を出す非対称な状態になり、対で上げるべき依存の片側しか届かない）。
-- `ignored-advisories.yml`: 週次で `pnpm-workspace.yaml` の `auditConfig.ignoreGhsas` の各 advisory を GitHub Advisory Database で引き、
+- `ignored-advisories.yml`: 週次で `pnpm-workspace.yaml` の `audit.ignore` の各 advisory を GitHub Advisory Database で引き、
   修正版の公開または取り下げを Issue で通知する。pnpm が読んだ一覧とファイルの記載数が食い違うか、API が失敗したらジョブを失敗させる。
   記載が 0 件だと件数照合は pnpm の設定キーの変化を落とせないため、ダミーを 1 件書いた一時設定を `pnpm -C` で読ませる自己検査を先に行う
   （pnpm を上げるたびの手作業の実測は不要）。
