@@ -81,7 +81,8 @@ jobs:
           ids="$(read_ignored)"
 
           # ファイルに書かれた GHSA の数と突き合わせ、食い違えば失敗させる（誤クローズより赤い方が安全）。
-          declared="$(grep -cE '^[[:space:]]*-[[:space:]]*"?GHSA-[0-9a-z]{4}-[0-9a-z]{4}-[0-9a-z]{4}"?[[:space:]]*$' pnpm-workspace.yaml || true)"
+          # 理由や Issue を行末コメント（`- GHSA-... # #147`）で書いた行も数える。
+          declared="$(grep -cE "^[[:space:]]*-[[:space:]]*[\"']?GHSA-[0-9a-z]{4}-[0-9a-z]{4}-[0-9a-z]{4}[\"']?([[:space:]]+#.*)?[[:space:]]*\$" pnpm-workspace.yaml || true)"
           loaded="$(printf '%s' "$ids" | jq 'length')"
           if [ "$loaded" -ne "$declared" ]; then
             echo "::error::pnpm が読んだ無視の一覧（${loaded} 件）と pnpm-workspace.yaml の記載（${declared} 件）が一致しません。"
