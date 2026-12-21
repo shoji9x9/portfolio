@@ -5,6 +5,7 @@ name: Dependabot auto-merge
 # pull_request は PR のマージコミット側の定義と、更新後の Action で動く。そのため書き込み権限はここで使わず、
 # マージは main の定義で動く dependabot-automerge-merge.yml が行う。
 # そのワークフローは、このファイルの name と ready ジョブの名前を参照する。
+# 検査・自動マージ・本番デプロイのワークフローを変える PR は、ここで条件を満たしてもそちらがマージしない（Issue #264）。
 on:
   pull_request:
     types: [opened, reopened, synchronize]

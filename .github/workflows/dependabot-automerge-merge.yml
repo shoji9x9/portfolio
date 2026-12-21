@@ -31,6 +31,8 @@ jobs:
           PR_NUMBER: ${{ github.event.workflow_run.pull_requests[0].number }}
           RUN_ID: ${{ github.event.workflow_run.id }}
         run: |
+          set -euo pipefail
+
           # どの経路で終わっても結末をサマリーへ残す。途中のコマンドの失敗は既定の文言になる。
           outcome="**結果: 処理が途中で失敗し、自動マージしていない。** 原因はこのジョブのログを参照してください。"
           trap 'printf "PR #%s: %s\n" "$PR_NUMBER" "$outcome" >> "$GITHUB_STEP_SUMMARY"' EXIT
@@ -41,17 +43,33 @@ jobs:
             exit 0
           fi
 
+          # PR が先に閉じられた場合など、実行に PR が紐付かないことがある。対象を特定できないので止める。
+          if [ -z "$PR_NUMBER" ]; then
+            outcome="**結果: 対象の PR を特定できず、自動マージしていない。** 手動でレビューしてください。"
+            exit 1
+          fi
+
           author="$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}" --jq '.user.login')"
           if [ "$author" != "dependabot[bot]" ]; then
             outcome="**結果: Dependabot の PR ではないため、自動マージしていない。**"
             exit 0
           fi
 
-          # 判定のワークフローを変える PR（fetch-metadata の更新など）では、判定が PR 側の定義で行われている。
-          # 変えていなければ main と同じ定義なので、ready を信用できる。
-          changed="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/files" --jq '.[].filename')"
-          if grep -qxF ".github/workflows/dependabot-automerge.yml" <<< "$changed"; then
-            outcome="**結果: 判定のワークフロー自身を変更する PR のため、自動マージしていない。** 手動でレビューしてください。"
+          # PR の検査・自動マージ・本番デプロイの仕組み自体を変える PR は、人が確かめてからマージする（Issue #264）。
+          # 検査と判定は PR 側の定義と更新後の Action で動くため、それらの成功だけでは信用できない。
+          # 本番デプロイは Dependabot の PR では動かず、マージ後の本番で初めて実行される。
+          # 対象と理由は docs/dependency-policy.md「Dependabot の自動マージ」。対象を変えるときは両方を直す。
+          manual_only='\.github/workflows/(ci|dependency-review|actions-lint|dependabot-automerge|dependabot-automerge-merge|deploy)\.yml'
+          # 改名は変更前の名前でも照合する。取得に失敗すればここで止まり、マージしない。
+          changed="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/files" --jq '.[] | .filename, (.previous_filename // empty)')"
+          if [ -z "$changed" ]; then
+            outcome="**結果: 変更ファイルを確認できず、自動マージしていない。** 手動でレビューしてください。"
+            exit 0
+          fi
+          # grep の 1 は「該当なし」。それ以外の失敗は判定できないので、ここで止める。
+          matched="$(grep -xE "$manual_only" <<< "$changed")" || [ "$?" -eq 1 ]
+          if [ -n "$matched" ]; then
+            outcome="**結果: 手動マージの対象のワークフローを変更する PR のため、自動マージしていない**（${matched//$'\n'/ }）。手動でレビューしてください。"
             exit 0
           fi
 

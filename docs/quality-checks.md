@@ -54,7 +54,8 @@
 - `dependency-review.yml`: 全 PR の依存差分（npm / GitHub Actions）の既知脆弱性・拒否ライセンスを検査する。拒否ライセンスは `.github/license-policy.json` を正本としてローカル検査と共有する。
 - `dependabot-automerge.yml`: Dependabot PR が自動マージの対象で、CI と Dependency Review を通過したかを読み取り権限だけで判定する。
 - `dependabot-automerge-merge.yml`: 判定を通過した PR を merge commit で自動マージする。`workflow_run` により main の定義で動き、
-  PR 側の定義や更新後の Action に書き込み権限を渡さない。判定のワークフロー自身を変更する PR（`dependabot/fetch-metadata` の更新）は自動マージしない。
+  PR 側の定義や更新後の Action に書き込み権限を渡さない。検査・自動マージ・本番デプロイのワークフローを変更する PR は自動マージしない
+  （対象と理由は [dependency-policy.md](dependency-policy.md)「Dependabot の自動マージ」）。
 
 ## パリティスイート（Playwright）の実行
 
