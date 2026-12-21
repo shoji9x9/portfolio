@@ -245,8 +245,8 @@ skills:
           （現行は gasp テーブルを持ち inter-ui は持たない）、weight 600 のラスタライズだけ
           数画素違う（この画素差はここでは吸収されない。下記 pending を参照）
   dependabot-alert-issue:
-    # pnpm-workspace.yaml の auditConfig.ignoreGhsas と同じ advisory を、Dependabot alerts でも却下する。
-    # 足すときと外すときは、ignoreGhsas と同じ変更で行う。
+    # pnpm-workspace.yaml の audit.ignore と同じ advisory を、Dependabot alerts でも却下する。
+    # 足すときと外すときは、audit.ignore と同じ変更で行う。
     # 要素の形: { ghsa: "GHSA-...", reason: "<dismissed_reason>", comment: "<判断した Issue と理由の所在>" }
     dismiss: []
 

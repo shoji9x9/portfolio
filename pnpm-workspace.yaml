@@ -22,11 +22,11 @@ minimumReleaseAge: 10080
 # pnpm audit で報告しない advisory。足すときは理由と Issue を書く。
 # 修正版が公開されたとき・advisory が取り下げられたときと、どの依存もそのパッケージを使わなくなったときに外す
 # （方針は docs/dependency-policy.md「修正版が出ない advisory を無視するとき」）。
-auditConfig:
+audit:
   # 現在無視している advisory は無い（GHSA-vfj7-8cjw-p6xm は advisory の取り下げで外した。#147 / #171）。
-  # 足すときは `ignoreGhsas:` の下にブロック形式（`    - GHSA-...`）で書く。ignored-advisories.yml は
+  # 足すときは `ignore:` の下にブロック形式（`    - GHSA-...`）で書く。ignored-advisories.yml は
   # この形の行を数えて pnpm が読んだ件数と突き合わせるので、フロー形式（`[GHSA-...]`）だとジョブが失敗する。
-  ignoreGhsas: []
+  ignore: []
 
 # vite の peer 不一致を許可する peerDependencyRules は不要になったので持たない
 # （経緯: docs/dependency-policy.md「peer 範囲の許可を外した経緯」）。

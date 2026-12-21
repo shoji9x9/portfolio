@@ -385,7 +385,7 @@ cosign の検証が通り、チェックサムは公式の `ghalint_1.6.0_checks
 この節の取り決めは、`pnpm audit` と Dependabot alerts のどちらで脆弱性を確かめるかに関わらず守る。
 
 - 修正版が出る見込みが無く、このリポジトリーでは影響を許容できる advisory は、`pnpm-workspace.yaml` の
-  `auditConfig.ignoreGhsas` に足して `pnpm audit` に報告させない。
+  `audit.ignore` に足して `pnpm audit` に報告させない。
 - 足すときは、影響を許容できる理由と、判断を記録した Issue をコメントに書く。修正版が公開されたときと、
   どの依存もそのパッケージを使わなくなったときに外す。
 - 足した advisory は `pnpm audit` の一覧に出なくなり（末尾の `ignored` 件数にだけ数えられる）、`dependabot-alert-issue` も Issue を作らない。
@@ -395,8 +395,8 @@ cosign の検証が通り、チェックサムは公式の `ghalint_1.6.0_checks
   （実測（2026-10-26 / pnpm 12.12.1・12.14.0、2026-11-02 / pnpm 12.15.0、2026-11-09 / pnpm 12.17.0、2026-11-16 / pnpm 12.18.0、2026-11-26 / pnpm 12.22.0）: 取り下げ済みの GHSA-vfj7-8cjw-p6xm は、無視を外しても `pnpm audit` に出ない。#171）。
   「どの依存もそのパッケージを使わなくなった」はこのワークフローでは検出しないので、
   依存を外す変更のときに `pnpm why <パッケージ>` で確かめる。
-- Dependabot alerts は `ignoreGhsas` を読まないので、同じ advisory を `.config/skills/shoji9x9/skills.yml` の
-  `dependabot-alert-issue.dismiss` にも `ghsa` で置く。足すときと外すときは、`ignoreGhsas` と同じ変更で行う。
+- Dependabot alerts は `audit.ignore` を読まないので、同じ advisory を `.config/skills/shoji9x9/skills.yml` の
+  `dependabot-alert-issue.dismiss` にも `ghsa` で置く。足すときと外すときは、`audit.ignore` と同じ変更で行う。
   `dismiss` から外しても、GitHub で却下した alert は open に戻らない。外すときは、却下した alert を GitHub で再び開く。
   advisory の取り下げで外すときは、開き直す alert が残っていない（実測（2026-10-26）: GHSA-vfj7-8cjw-p6xm の alert は
   open / dismissed / auto_dismissed / fixed のどの状態にも無かった。#171）。
