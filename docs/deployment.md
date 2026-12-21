@@ -102,7 +102,10 @@ Cloudflare Pages は Git 連携ではなく、GitHub Actions からビルド成�
   コミットで、それを配信すると preview の中身が「ブランチのコード」ではなく「マージ結果」になる。
   parity 検証では差分の原因をブランチの実装と `main` の変更に切り分けられなくなるため、ブランチ先頭を明示する。
 - `main`: repository secret で `pages deploy --branch main` を実行し、Cloudflare Pages の production を
-  更新する。
+  更新する。人のマージでは `push` で、Dependabot の自動マージでは `dependabot-automerge-merge.yml` からの
+  `workflow_dispatch` で起動する（`GITHUB_TOKEN` によるマージは `push` のワークフローを起動しない）。
+  production ジョブは ref が `refs/heads/main` のときだけ動くので、他のブランチやタグを指定して起動しても
+  本番にはデプロイしない。
 
 ### Preview URL
 
