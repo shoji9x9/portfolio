@@ -302,7 +302,19 @@ CSS（`index-Cp39JzXO.css` → `index-BhyCeWbR.css`）のハッシュが変わ�
 
 `network.json` の外部 URL の差は、両 slug とも追加したバッジ 4 件だけ。
 
-`preview` の `baseline-new` は、PR のデプロイ後に採り直す。
+#### `preview` の採り直し（PR #273 のデプロイ）
+
+PR #273 のデプロイ（`d84e94f` / <https://a6646322.shoji9x9.pages.dev>。Preview ジョブの run の `headSha` が HEAD と一致することを
+確認）に対して、`static-page` の `new/preview/baseline-new` を採り直した。`--project=new` の 57 件も green。
+
+| 対象                              | 結果                                                                                                                             |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| 自己ノイズ                        | 6 状態すべてで**特性差 0 件・画素差 0**、default は aria 一致。`noise-pass2/` の生データは残さず、要約（`noise.json`）だけを保持 |
+| `preview` と `local-dev` の同一性 | **画素差 0・特性差 0・aria 完全一致**（desktop / mobile の default / hover / focus 全 6 状態）                                   |
+| `noise.json`                      | 変化は `pixel_total` のみ。desktop 12,395,520 → 12,825,600（1280×10020）、mobile 7,186,140 → 7,480,980（390×19182）              |
+
+`network.json` は、デプロイ固有ホスト、追加したバッジ、JS バンドルのハッシュが変わった。CSS のハッシュは不変。
+`lapras` の `preview` ベースラインは従来どおり未採取。
 
 判断の宣言は設定 `intentional_diffs.may_change`「製作物・バッジの追加（新側のみ、Issue #272）」
 「製作物カードの『リポジトリー』見出しの省略（新側のみ）」。
