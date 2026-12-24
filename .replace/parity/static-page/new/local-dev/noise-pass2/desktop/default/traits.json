@@ -42,7 +42,7 @@
       "x": 0,
       "y": 0,
       "width": 1280,
-      "height": 9684
+      "height": 10020
     }
   },
   {
@@ -640,7 +640,7 @@
       "x": 96,
       "y": 7396.8125,
       "width": 1088,
-      "height": 1572
+      "height": 1908
     }
   },
   {
@@ -730,7 +730,7 @@
     "after": null,
     "rect": {
       "x": 96,
-      "y": 9000.8125,
+      "y": 9336.8125,
       "width": 1088,
       "height": 72
     }
@@ -776,7 +776,7 @@
     "after": null,
     "rect": {
       "x": 96,
-      "y": 9000.8125,
+      "y": 9336.8125,
       "width": 1088,
       "height": 36
     }
@@ -821,7 +821,7 @@
     "before": null,
     "after": null,
     "rect": {
-      "x": 283,
+      "x": 283.40625,
       "y": 100.8125,
       "width": 32,
       "height": 32
@@ -2208,7 +2208,7 @@
     }
   },
   {
-    "name": "skills.language.cobol",
+    "name": "skills.language.kotlin",
     "computed": {
       "padding-top": "0px",
       "padding-right": "0px",
@@ -2248,6 +2248,52 @@
     "after": null,
     "rect": {
       "x": 585.640625,
+      "y": 804.8125,
+      "width": 67.5,
+      "height": 20
+    }
+  },
+  {
+    "name": "skills.language.cobol",
+    "computed": {
+      "padding-top": "0px",
+      "padding-right": "0px",
+      "padding-bottom": "0px",
+      "padding-left": "0px",
+      "margin-top": "0px",
+      "margin-right": "8px",
+      "margin-bottom": "0px",
+      "margin-left": "0px",
+      "font-family": "\"Inter var\", \"Inter Fallback\"",
+      "font-size": "16px",
+      "font-weight": "400",
+      "line-height": "24px",
+      "color": "rgb(0, 0, 0)",
+      "background-color": "rgba(0, 0, 0, 0)",
+      "border-top-width": "0px",
+      "border-top-style": "solid",
+      "border-top-color": "rgb(229, 231, 235)",
+      "border-right-width": "0px",
+      "border-right-style": "solid",
+      "border-right-color": "rgb(229, 231, 235)",
+      "border-bottom-width": "0px",
+      "border-bottom-style": "solid",
+      "border-bottom-color": "rgb(229, 231, 235)",
+      "border-left-width": "0px",
+      "border-left-style": "solid",
+      "border-left-color": "rgb(229, 231, 235)",
+      "border-top-left-radius": "0px",
+      "border-top-right-radius": "0px",
+      "border-bottom-right-radius": "0px",
+      "border-bottom-left-radius": "0px",
+      "text-align": "start",
+      "display": "block",
+      "visibility": "visible"
+    },
+    "before": null,
+    "after": null,
+    "rect": {
+      "x": 661.140625,
       "y": 804.8125,
       "width": 49,
       "height": 20
@@ -2898,7 +2944,7 @@
     }
   },
   {
-    "name": "skills.framework.firebase",
+    "name": "skills.framework.android",
     "computed": {
       "padding-top": "0px",
       "padding-right": "0px",
@@ -2938,6 +2984,98 @@
     "after": null,
     "rect": {
       "x": 180.921875,
+      "y": 908.8125,
+      "width": 76.25,
+      "height": 20
+    }
+  },
+  {
+    "name": "skills.framework.jetpack-compose",
+    "computed": {
+      "padding-top": "0px",
+      "padding-right": "0px",
+      "padding-bottom": "0px",
+      "padding-left": "0px",
+      "margin-top": "0px",
+      "margin-right": "8px",
+      "margin-bottom": "0px",
+      "margin-left": "0px",
+      "font-family": "\"Inter var\", \"Inter Fallback\"",
+      "font-size": "16px",
+      "font-weight": "400",
+      "line-height": "24px",
+      "color": "rgb(0, 0, 0)",
+      "background-color": "rgba(0, 0, 0, 0)",
+      "border-top-width": "0px",
+      "border-top-style": "solid",
+      "border-top-color": "rgb(229, 231, 235)",
+      "border-right-width": "0px",
+      "border-right-style": "solid",
+      "border-right-color": "rgb(229, 231, 235)",
+      "border-bottom-width": "0px",
+      "border-bottom-style": "solid",
+      "border-bottom-color": "rgb(229, 231, 235)",
+      "border-left-width": "0px",
+      "border-left-style": "solid",
+      "border-left-color": "rgb(229, 231, 235)",
+      "border-top-left-radius": "0px",
+      "border-top-right-radius": "0px",
+      "border-bottom-right-radius": "0px",
+      "border-bottom-left-radius": "0px",
+      "text-align": "start",
+      "display": "block",
+      "visibility": "visible"
+    },
+    "before": null,
+    "after": null,
+    "rect": {
+      "x": 265.171875,
+      "y": 908.8125,
+      "width": 121.25,
+      "height": 20
+    }
+  },
+  {
+    "name": "skills.framework.firebase",
+    "computed": {
+      "padding-top": "0px",
+      "padding-right": "0px",
+      "padding-bottom": "0px",
+      "padding-left": "0px",
+      "margin-top": "0px",
+      "margin-right": "8px",
+      "margin-bottom": "0px",
+      "margin-left": "0px",
+      "font-family": "\"Inter var\", \"Inter Fallback\"",
+      "font-size": "16px",
+      "font-weight": "400",
+      "line-height": "24px",
+      "color": "rgb(0, 0, 0)",
+      "background-color": "rgba(0, 0, 0, 0)",
+      "border-top-width": "0px",
+      "border-top-style": "solid",
+      "border-top-color": "rgb(229, 231, 235)",
+      "border-right-width": "0px",
+      "border-right-style": "solid",
+      "border-right-color": "rgb(229, 231, 235)",
+      "border-bottom-width": "0px",
+      "border-bottom-style": "solid",
+      "border-bottom-color": "rgb(229, 231, 235)",
+      "border-left-width": "0px",
+      "border-left-style": "solid",
+      "border-left-color": "rgb(229, 231, 235)",
+      "border-top-left-radius": "0px",
+      "border-top-right-radius": "0px",
+      "border-bottom-right-radius": "0px",
+      "border-bottom-left-radius": "0px",
+      "text-align": "start",
+      "display": "block",
+      "visibility": "visible"
+    },
+    "before": null,
+    "after": null,
+    "rect": {
+      "x": 394.421875,
       "y": 908.8125,
       "width": 77.84375,
       "height": 20
@@ -2983,7 +3121,7 @@
     "before": null,
     "after": null,
     "rect": {
-      "x": 266.765625,
+      "x": 480.265625,
       "y": 908.8125,
       "width": 45,
       "height": 20
@@ -3029,7 +3167,7 @@
     "before": null,
     "after": null,
     "rect": {
-      "x": 319.765625,
+      "x": 533.265625,
       "y": 908.8125,
       "width": 33,
       "height": 20
@@ -3075,7 +3213,7 @@
     "before": null,
     "after": null,
     "rect": {
-      "x": 360.765625,
+      "x": 574.265625,
       "y": 908.8125,
       "width": 93.203125,
       "height": 20
@@ -3121,7 +3259,7 @@
     "before": null,
     "after": null,
     "rect": {
-      "x": 461.96875,
+      "x": 675.46875,
       "y": 908.8125,
       "width": 63.03125,
       "height": 20
@@ -3167,7 +3305,7 @@
     "before": null,
     "after": null,
     "rect": {
-      "x": 533,
+      "x": 746.5,
       "y": 908.8125,
       "width": 66.0625,
       "height": 20
@@ -3213,7 +3351,7 @@
     "before": null,
     "after": null,
     "rect": {
-      "x": 607.0625,
+      "x": 820.5625,
       "y": 908.8125,
       "width": 70.703125,
       "height": 20
@@ -3259,7 +3397,7 @@
     "before": null,
     "after": null,
     "rect": {
-      "x": 685.765625,
+      "x": 899.265625,
       "y": 908.8125,
       "width": 107.671875,
       "height": 20
@@ -3305,7 +3443,7 @@
     "before": null,
     "after": null,
     "rect": {
-      "x": 801.4375,
+      "x": 1014.9375,
       "y": 908.8125,
       "width": 38.390625,
       "height": 20
@@ -3351,7 +3489,7 @@
     "before": null,
     "after": null,
     "rect": {
-      "x": 847.828125,
+      "x": 1061.328125,
       "y": 908.8125,
       "width": 66.78125,
       "height": 20
@@ -3397,8 +3535,8 @@
     "before": null,
     "after": null,
     "rect": {
-      "x": 922.609375,
-      "y": 908.8125,
+      "x": 104,
+      "y": 936.8125,
       "width": 92.5,
       "height": 20
     }
@@ -3443,8 +3581,8 @@
     "before": null,
     "after": null,
     "rect": {
-      "x": 1023.109375,
-      "y": 908.8125,
+      "x": 204.5,
+      "y": 936.8125,
       "width": 69.640625,
       "height": 20
     }
@@ -3489,8 +3627,8 @@
     "before": null,
     "after": null,
     "rect": {
-      "x": 1100.75,
-      "y": 908.8125,
+      "x": 282.140625,
+      "y": 936.8125,
       "width": 62.3125,
       "height": 20
     }
@@ -3535,9 +3673,55 @@
     "before": null,
     "after": null,
     "rect": {
-      "x": 104,
+      "x": 352.453125,
       "y": 936.8125,
       "width": 53.921875,
+      "height": 20
+    }
+  },
+  {
+    "name": "skills.framework.gemini",
+    "computed": {
+      "padding-top": "0px",
+      "padding-right": "0px",
+      "padding-bottom": "0px",
+      "padding-left": "0px",
+      "margin-top": "0px",
+      "margin-right": "8px",
+      "margin-bottom": "0px",
+      "margin-left": "0px",
+      "font-family": "\"Inter var\", \"Inter Fallback\"",
+      "font-size": "16px",
+      "font-weight": "400",
+      "line-height": "24px",
+      "color": "rgb(0, 0, 0)",
+      "background-color": "rgba(0, 0, 0, 0)",
+      "border-top-width": "0px",
+      "border-top-style": "solid",
+      "border-top-color": "rgb(229, 231, 235)",
+      "border-right-width": "0px",
+      "border-right-style": "solid",
+      "border-right-color": "rgb(229, 231, 235)",
+      "border-bottom-width": "0px",
+      "border-bottom-style": "solid",
+      "border-bottom-color": "rgb(229, 231, 235)",
+      "border-left-width": "0px",
+      "border-left-style": "solid",
+      "border-left-color": "rgb(229, 231, 235)",
+      "border-top-left-radius": "0px",
+      "border-top-right-radius": "0px",
+      "border-bottom-right-radius": "0px",
+      "border-bottom-left-radius": "0px",
+      "text-align": "start",
+      "display": "block",
+      "visibility": "visible"
+    },
+    "before": null,
+    "after": null,
+    "rect": {
+      "x": 414.375,
+      "y": 936.8125,
+      "width": 67.5,
       "height": 20
     }
   },
@@ -3581,7 +3765,7 @@
     "before": null,
     "after": null,
     "rect": {
-      "x": 165.921875,
+      "x": 489.875,
       "y": 936.8125,
       "width": 114.640625,
       "height": 20
@@ -9108,7 +9292,7 @@
     }
   },
   {
-    "name": "artifacts.card.qiita-search",
+    "name": "artifacts.card.buzzrigoto",
     "computed": {
       "padding-top": "16px",
       "padding-right": "16px",
@@ -9150,11 +9334,11 @@
       "x": 96,
       "y": 8144.8125,
       "width": 768,
-      "height": 380
+      "height": 304
     }
   },
   {
-    "name": "artifacts.card.qiita-search.heading",
+    "name": "artifacts.card.buzzrigoto.heading",
     "computed": {
       "padding-top": "0px",
       "padding-right": "0px",
@@ -9200,7 +9384,7 @@
     }
   },
   {
-    "name": "artifacts.card.qiita-search.url-link",
+    "name": "artifacts.card.buzzrigoto.url-link",
     "computed": {
       "padding-top": "0px",
       "padding-right": "0px",
@@ -9241,6 +9425,512 @@
     "rect": {
       "x": 122,
       "y": 8244.8125,
+      "width": 538,
+      "height": 20
+    }
+  },
+  {
+    "name": "artifacts.card.buzzrigoto.article-link",
+    "computed": {
+      "padding-top": "0px",
+      "padding-right": "0px",
+      "padding-bottom": "0px",
+      "padding-left": "0px",
+      "margin-top": "0px",
+      "margin-right": "0px",
+      "margin-bottom": "0px",
+      "margin-left": "0px",
+      "font-family": "\"Inter var\", \"Inter Fallback\"",
+      "font-size": "16px",
+      "font-weight": "400",
+      "line-height": "24px",
+      "color": "rgb(59, 130, 246)",
+      "background-color": "rgba(0, 0, 0, 0)",
+      "border-top-width": "0px",
+      "border-top-style": "solid",
+      "border-top-color": "rgb(229, 231, 235)",
+      "border-right-width": "0px",
+      "border-right-style": "solid",
+      "border-right-color": "rgb(229, 231, 235)",
+      "border-bottom-width": "0px",
+      "border-bottom-style": "solid",
+      "border-bottom-color": "rgb(229, 231, 235)",
+      "border-left-width": "0px",
+      "border-left-style": "solid",
+      "border-left-color": "rgb(229, 231, 235)",
+      "border-top-left-radius": "0px",
+      "border-top-right-radius": "0px",
+      "border-bottom-right-radius": "0px",
+      "border-bottom-left-radius": "0px",
+      "text-align": "start",
+      "display": "inline",
+      "visibility": "visible"
+    },
+    "before": null,
+    "after": null,
+    "rect": {
+      "x": 122,
+      "y": 8392.8125,
+      "width": 409,
+      "height": 20
+    }
+  },
+  {
+    "name": "artifacts.card.buzzrigoto.tech.kotlin",
+    "computed": {
+      "padding-top": "0px",
+      "padding-right": "0px",
+      "padding-bottom": "0px",
+      "padding-left": "0px",
+      "margin-top": "0px",
+      "margin-right": "8px",
+      "margin-bottom": "0px",
+      "margin-left": "0px",
+      "font-family": "\"Inter var\", \"Inter Fallback\"",
+      "font-size": "16px",
+      "font-weight": "400",
+      "line-height": "24px",
+      "color": "rgb(0, 0, 0)",
+      "background-color": "rgba(0, 0, 0, 0)",
+      "border-top-width": "0px",
+      "border-top-style": "solid",
+      "border-top-color": "rgb(229, 231, 235)",
+      "border-right-width": "0px",
+      "border-right-style": "solid",
+      "border-right-color": "rgb(229, 231, 235)",
+      "border-bottom-width": "0px",
+      "border-bottom-style": "solid",
+      "border-bottom-color": "rgb(229, 231, 235)",
+      "border-left-width": "0px",
+      "border-left-style": "solid",
+      "border-left-color": "rgb(229, 231, 235)",
+      "border-top-left-radius": "0px",
+      "border-top-right-radius": "0px",
+      "border-bottom-right-radius": "0px",
+      "border-bottom-left-radius": "0px",
+      "text-align": "start",
+      "display": "block",
+      "visibility": "visible"
+    },
+    "before": null,
+    "after": null,
+    "rect": {
+      "x": 122,
+      "y": 8318.8125,
+      "width": 67.5,
+      "height": 20
+    }
+  },
+  {
+    "name": "artifacts.card.buzzrigoto.tech.jetpack-compose",
+    "computed": {
+      "padding-top": "0px",
+      "padding-right": "0px",
+      "padding-bottom": "0px",
+      "padding-left": "0px",
+      "margin-top": "0px",
+      "margin-right": "8px",
+      "margin-bottom": "0px",
+      "margin-left": "0px",
+      "font-family": "\"Inter var\", \"Inter Fallback\"",
+      "font-size": "16px",
+      "font-weight": "400",
+      "line-height": "24px",
+      "color": "rgb(0, 0, 0)",
+      "background-color": "rgba(0, 0, 0, 0)",
+      "border-top-width": "0px",
+      "border-top-style": "solid",
+      "border-top-color": "rgb(229, 231, 235)",
+      "border-right-width": "0px",
+      "border-right-style": "solid",
+      "border-right-color": "rgb(229, 231, 235)",
+      "border-bottom-width": "0px",
+      "border-bottom-style": "solid",
+      "border-bottom-color": "rgb(229, 231, 235)",
+      "border-left-width": "0px",
+      "border-left-style": "solid",
+      "border-left-color": "rgb(229, 231, 235)",
+      "border-top-left-radius": "0px",
+      "border-top-right-radius": "0px",
+      "border-bottom-right-radius": "0px",
+      "border-bottom-left-radius": "0px",
+      "text-align": "start",
+      "display": "block",
+      "visibility": "visible"
+    },
+    "before": null,
+    "after": null,
+    "rect": {
+      "x": 197.5,
+      "y": 8318.8125,
+      "width": 121.25,
+      "height": 20
+    }
+  },
+  {
+    "name": "artifacts.card.buzzrigoto.tech.android",
+    "computed": {
+      "padding-top": "0px",
+      "padding-right": "0px",
+      "padding-bottom": "0px",
+      "padding-left": "0px",
+      "margin-top": "0px",
+      "margin-right": "8px",
+      "margin-bottom": "0px",
+      "margin-left": "0px",
+      "font-family": "\"Inter var\", \"Inter Fallback\"",
+      "font-size": "16px",
+      "font-weight": "400",
+      "line-height": "24px",
+      "color": "rgb(0, 0, 0)",
+      "background-color": "rgba(0, 0, 0, 0)",
+      "border-top-width": "0px",
+      "border-top-style": "solid",
+      "border-top-color": "rgb(229, 231, 235)",
+      "border-right-width": "0px",
+      "border-right-style": "solid",
+      "border-right-color": "rgb(229, 231, 235)",
+      "border-bottom-width": "0px",
+      "border-bottom-style": "solid",
+      "border-bottom-color": "rgb(229, 231, 235)",
+      "border-left-width": "0px",
+      "border-left-style": "solid",
+      "border-left-color": "rgb(229, 231, 235)",
+      "border-top-left-radius": "0px",
+      "border-top-right-radius": "0px",
+      "border-bottom-right-radius": "0px",
+      "border-bottom-left-radius": "0px",
+      "text-align": "start",
+      "display": "block",
+      "visibility": "visible"
+    },
+    "before": null,
+    "after": null,
+    "rect": {
+      "x": 326.75,
+      "y": 8318.8125,
+      "width": 76.25,
+      "height": 20
+    }
+  },
+  {
+    "name": "artifacts.card.buzzrigoto.tech.javascript",
+    "computed": {
+      "padding-top": "0px",
+      "padding-right": "0px",
+      "padding-bottom": "0px",
+      "padding-left": "0px",
+      "margin-top": "0px",
+      "margin-right": "8px",
+      "margin-bottom": "0px",
+      "margin-left": "0px",
+      "font-family": "\"Inter var\", \"Inter Fallback\"",
+      "font-size": "16px",
+      "font-weight": "400",
+      "line-height": "24px",
+      "color": "rgb(0, 0, 0)",
+      "background-color": "rgba(0, 0, 0, 0)",
+      "border-top-width": "0px",
+      "border-top-style": "solid",
+      "border-top-color": "rgb(229, 231, 235)",
+      "border-right-width": "0px",
+      "border-right-style": "solid",
+      "border-right-color": "rgb(229, 231, 235)",
+      "border-bottom-width": "0px",
+      "border-bottom-style": "solid",
+      "border-bottom-color": "rgb(229, 231, 235)",
+      "border-left-width": "0px",
+      "border-left-style": "solid",
+      "border-left-color": "rgb(229, 231, 235)",
+      "border-top-left-radius": "0px",
+      "border-top-right-radius": "0px",
+      "border-bottom-right-radius": "0px",
+      "border-bottom-left-radius": "0px",
+      "text-align": "start",
+      "display": "block",
+      "visibility": "visible"
+    },
+    "before": null,
+    "after": null,
+    "rect": {
+      "x": 411,
+      "y": 8318.8125,
+      "width": 85,
+      "height": 20
+    }
+  },
+  {
+    "name": "artifacts.card.buzzrigoto.tech.firebase",
+    "computed": {
+      "padding-top": "0px",
+      "padding-right": "0px",
+      "padding-bottom": "0px",
+      "padding-left": "0px",
+      "margin-top": "0px",
+      "margin-right": "8px",
+      "margin-bottom": "0px",
+      "margin-left": "0px",
+      "font-family": "\"Inter var\", \"Inter Fallback\"",
+      "font-size": "16px",
+      "font-weight": "400",
+      "line-height": "24px",
+      "color": "rgb(0, 0, 0)",
+      "background-color": "rgba(0, 0, 0, 0)",
+      "border-top-width": "0px",
+      "border-top-style": "solid",
+      "border-top-color": "rgb(229, 231, 235)",
+      "border-right-width": "0px",
+      "border-right-style": "solid",
+      "border-right-color": "rgb(229, 231, 235)",
+      "border-bottom-width": "0px",
+      "border-bottom-style": "solid",
+      "border-bottom-color": "rgb(229, 231, 235)",
+      "border-left-width": "0px",
+      "border-left-style": "solid",
+      "border-left-color": "rgb(229, 231, 235)",
+      "border-top-left-radius": "0px",
+      "border-top-right-radius": "0px",
+      "border-bottom-right-radius": "0px",
+      "border-bottom-left-radius": "0px",
+      "text-align": "start",
+      "display": "block",
+      "visibility": "visible"
+    },
+    "before": null,
+    "after": null,
+    "rect": {
+      "x": 504,
+      "y": 8318.8125,
+      "width": 77.84375,
+      "height": 20
+    }
+  },
+  {
+    "name": "artifacts.card.buzzrigoto.tech.gemini",
+    "computed": {
+      "padding-top": "0px",
+      "padding-right": "0px",
+      "padding-bottom": "0px",
+      "padding-left": "0px",
+      "margin-top": "0px",
+      "margin-right": "8px",
+      "margin-bottom": "0px",
+      "margin-left": "0px",
+      "font-family": "\"Inter var\", \"Inter Fallback\"",
+      "font-size": "16px",
+      "font-weight": "400",
+      "line-height": "24px",
+      "color": "rgb(0, 0, 0)",
+      "background-color": "rgba(0, 0, 0, 0)",
+      "border-top-width": "0px",
+      "border-top-style": "solid",
+      "border-top-color": "rgb(229, 231, 235)",
+      "border-right-width": "0px",
+      "border-right-style": "solid",
+      "border-right-color": "rgb(229, 231, 235)",
+      "border-bottom-width": "0px",
+      "border-bottom-style": "solid",
+      "border-bottom-color": "rgb(229, 231, 235)",
+      "border-left-width": "0px",
+      "border-left-style": "solid",
+      "border-left-color": "rgb(229, 231, 235)",
+      "border-top-left-radius": "0px",
+      "border-top-right-radius": "0px",
+      "border-bottom-right-radius": "0px",
+      "border-bottom-left-radius": "0px",
+      "text-align": "start",
+      "display": "block",
+      "visibility": "visible"
+    },
+    "before": null,
+    "after": null,
+    "rect": {
+      "x": 589.84375,
+      "y": 8318.8125,
+      "width": 67.5,
+      "height": 20
+    }
+  },
+  {
+    "name": "artifacts.card.buzzrigoto.tech.github-actions",
+    "computed": {
+      "padding-top": "0px",
+      "padding-right": "0px",
+      "padding-bottom": "0px",
+      "padding-left": "0px",
+      "margin-top": "0px",
+      "margin-right": "8px",
+      "margin-bottom": "0px",
+      "margin-left": "0px",
+      "font-family": "\"Inter var\", \"Inter Fallback\"",
+      "font-size": "16px",
+      "font-weight": "400",
+      "line-height": "24px",
+      "color": "rgb(0, 0, 0)",
+      "background-color": "rgba(0, 0, 0, 0)",
+      "border-top-width": "0px",
+      "border-top-style": "solid",
+      "border-top-color": "rgb(229, 231, 235)",
+      "border-right-width": "0px",
+      "border-right-style": "solid",
+      "border-right-color": "rgb(229, 231, 235)",
+      "border-bottom-width": "0px",
+      "border-bottom-style": "solid",
+      "border-bottom-color": "rgb(229, 231, 235)",
+      "border-left-width": "0px",
+      "border-left-style": "solid",
+      "border-left-color": "rgb(229, 231, 235)",
+      "border-top-left-radius": "0px",
+      "border-top-right-radius": "0px",
+      "border-bottom-right-radius": "0px",
+      "border-bottom-left-radius": "0px",
+      "text-align": "start",
+      "display": "block",
+      "visibility": "visible"
+    },
+    "before": null,
+    "after": null,
+    "rect": {
+      "x": 665.34375,
+      "y": 8318.8125,
+      "width": 114.640625,
+      "height": 20
+    }
+  },
+  {
+    "name": "artifacts.card.qiita-search",
+    "computed": {
+      "padding-top": "16px",
+      "padding-right": "16px",
+      "padding-bottom": "16px",
+      "padding-left": "16px",
+      "margin-top": "0px",
+      "margin-right": "16px",
+      "margin-bottom": "32px",
+      "margin-left": "0px",
+      "font-family": "\"Inter var\", \"Inter Fallback\"",
+      "font-size": "16px",
+      "font-weight": "400",
+      "line-height": "24px",
+      "color": "rgb(0, 0, 0)",
+      "background-color": "rgba(0, 0, 0, 0)",
+      "border-top-width": "2px",
+      "border-top-style": "solid",
+      "border-top-color": "rgb(209, 213, 219)",
+      "border-right-width": "2px",
+      "border-right-style": "solid",
+      "border-right-color": "rgb(209, 213, 219)",
+      "border-bottom-width": "2px",
+      "border-bottom-style": "solid",
+      "border-bottom-color": "rgb(209, 213, 219)",
+      "border-left-width": "2px",
+      "border-left-style": "solid",
+      "border-left-color": "rgb(209, 213, 219)",
+      "border-top-left-radius": "8px",
+      "border-top-right-radius": "8px",
+      "border-bottom-right-radius": "8px",
+      "border-bottom-left-radius": "8px",
+      "text-align": "start",
+      "display": "block",
+      "visibility": "visible"
+    },
+    "before": null,
+    "after": null,
+    "rect": {
+      "x": 96,
+      "y": 8480.8125,
+      "width": 768,
+      "height": 380
+    }
+  },
+  {
+    "name": "artifacts.card.qiita-search.heading",
+    "computed": {
+      "padding-top": "0px",
+      "padding-right": "0px",
+      "padding-bottom": "0px",
+      "padding-left": "0px",
+      "margin-top": "0px",
+      "margin-right": "0px",
+      "margin-bottom": "16px",
+      "margin-left": "0px",
+      "font-family": "\"Inter var\", \"Inter Fallback\"",
+      "font-size": "20px",
+      "font-weight": "600",
+      "line-height": "28px",
+      "color": "rgb(0, 0, 0)",
+      "background-color": "rgba(0, 0, 0, 0)",
+      "border-top-width": "0px",
+      "border-top-style": "solid",
+      "border-top-color": "rgb(229, 231, 235)",
+      "border-right-width": "0px",
+      "border-right-style": "solid",
+      "border-right-color": "rgb(229, 231, 235)",
+      "border-bottom-width": "0px",
+      "border-bottom-style": "solid",
+      "border-bottom-color": "rgb(229, 231, 235)",
+      "border-left-width": "0px",
+      "border-left-style": "solid",
+      "border-left-color": "rgb(229, 231, 235)",
+      "border-top-left-radius": "0px",
+      "border-top-right-radius": "0px",
+      "border-bottom-right-radius": "0px",
+      "border-bottom-left-radius": "0px",
+      "text-align": "start",
+      "display": "block",
+      "visibility": "visible"
+    },
+    "before": null,
+    "after": null,
+    "rect": {
+      "x": 114,
+      "y": 8498.8125,
+      "width": 732,
+      "height": 28
+    }
+  },
+  {
+    "name": "artifacts.card.qiita-search.url-link",
+    "computed": {
+      "padding-top": "0px",
+      "padding-right": "0px",
+      "padding-bottom": "0px",
+      "padding-left": "0px",
+      "margin-top": "0px",
+      "margin-right": "0px",
+      "margin-bottom": "0px",
+      "margin-left": "0px",
+      "font-family": "\"Inter var\", \"Inter Fallback\"",
+      "font-size": "16px",
+      "font-weight": "400",
+      "line-height": "24px",
+      "color": "rgb(59, 130, 246)",
+      "background-color": "rgba(0, 0, 0, 0)",
+      "border-top-width": "0px",
+      "border-top-style": "solid",
+      "border-top-color": "rgb(229, 231, 235)",
+      "border-right-width": "0px",
+      "border-right-style": "solid",
+      "border-right-color": "rgb(229, 231, 235)",
+      "border-bottom-width": "0px",
+      "border-bottom-style": "solid",
+      "border-bottom-color": "rgb(229, 231, 235)",
+      "border-left-width": "0px",
+      "border-left-style": "solid",
+      "border-left-color": "rgb(229, 231, 235)",
+      "border-top-left-radius": "0px",
+      "border-top-right-radius": "0px",
+      "border-bottom-right-radius": "0px",
+      "border-bottom-left-radius": "0px",
+      "text-align": "start",
+      "display": "inline",
+      "visibility": "visible"
+    },
+    "before": null,
+    "after": null,
+    "rect": {
+      "x": 122,
+      "y": 8580.8125,
       "width": 318,
       "height": 20
     }
@@ -9286,7 +9976,7 @@
     "after": null,
     "rect": {
       "x": 122,
-      "y": 8320.8125,
+      "y": 8656.8125,
       "width": 391,
       "height": 20
     }
@@ -9332,7 +10022,7 @@
     "after": null,
     "rect": {
       "x": 122,
-      "y": 8468.8125,
+      "y": 8804.8125,
       "width": 363,
       "height": 20
     }
@@ -9378,7 +10068,7 @@
     "after": null,
     "rect": {
       "x": 122,
-      "y": 8394.8125,
+      "y": 8730.8125,
       "width": 59,
       "height": 20
     }
@@ -9424,7 +10114,7 @@
     "after": null,
     "rect": {
       "x": 189,
-      "y": 8394.8125,
+      "y": 8730.8125,
       "width": 87,
       "height": 20
     }
@@ -9470,7 +10160,7 @@
     "after": null,
     "rect": {
       "x": 284,
-      "y": 8394.8125,
+      "y": 8730.8125,
       "width": 88.75,
       "height": 20
     }
@@ -9516,7 +10206,7 @@
     "after": null,
     "rect": {
       "x": 380.75,
-      "y": 8394.8125,
+      "y": 8730.8125,
       "width": 66.78125,
       "height": 20
     }
@@ -9562,7 +10252,7 @@
     "after": null,
     "rect": {
       "x": 96,
-      "y": 8556.8125,
+      "y": 8892.8125,
       "width": 768,
       "height": 380
     }
@@ -9608,7 +10298,7 @@
     "after": null,
     "rect": {
       "x": 114,
-      "y": 8574.8125,
+      "y": 8910.8125,
       "width": 732,
       "height": 28
     }
@@ -9654,7 +10344,7 @@
     "after": null,
     "rect": {
       "x": 122,
-      "y": 8656.8125,
+      "y": 8992.8125,
       "width": 251,
       "height": 20
     }
@@ -9700,7 +10390,7 @@
     "after": null,
     "rect": {
       "x": 122,
-      "y": 8732.8125,
+      "y": 9068.8125,
       "width": 290,
       "height": 20
     }
@@ -9746,7 +10436,7 @@
     "after": null,
     "rect": {
       "x": 122,
-      "y": 8880.8125,
+      "y": 9216.8125,
       "width": 367,
       "height": 20
     }
@@ -9792,7 +10482,7 @@
     "after": null,
     "rect": {
       "x": 122,
-      "y": 8806.8125,
+      "y": 9142.8125,
       "width": 59,
       "height": 20
     }
@@ -9838,7 +10528,7 @@
     "after": null,
     "rect": {
       "x": 189,
-      "y": 8806.8125,
+      "y": 9142.8125,
       "width": 87,
       "height": 20
     }
@@ -9884,7 +10574,7 @@
     "after": null,
     "rect": {
       "x": 284,
-      "y": 8806.8125,
+      "y": 9142.8125,
       "width": 77.84375,
       "height": 20
     }
@@ -10574,7 +11264,7 @@
     "after": null,
     "rect": {
       "x": 96,
-      "y": 9050.8125,
+      "y": 9386.8125,
       "width": 336,
       "height": 20
     }

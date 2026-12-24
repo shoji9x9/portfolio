@@ -55,6 +55,7 @@
     - img "CSharp"
     - img "PHP"
     - img "Java"
+    - img "Kotlin"
     - img "COBOL"
     - heading "フレームワーク・ミドルウェア等" [level=3]
     - img "OutSystems"
@@ -71,6 +72,8 @@
     - img "Vitest"
     - img "Playwright"
     - img "Drupal"
+    - img "Android"
+    - img "Jetpack Compose"
     - img "Firebase"
     - img "Oracle"
     - img "DB2"
@@ -85,6 +88,7 @@
     - img "Docker"
     - img "Figma"
     - img "OpenAI"
+    - img "Gemini"
     - img "GitHub Actions"
   - region "職務経歴詳細":
     - heading "職務経歴詳細" [level=2]
@@ -375,6 +379,22 @@
       - img "Vitest"
       - img "Cloudflare"
       - img "GitHub Actions"
+    - article "バズリゴト":
+      - heading "バズリゴト" [level=4]
+      - heading "URL" [level=5]
+      - link "https://play.google.com/store/apps/details?id=io.github.shoji9x9.quipcam":
+        - /url: https://play.google.com/store/apps/details?id=io.github.shoji9x9.quipcam
+      - heading "技術スタック" [level=5]
+      - img "Kotlin"
+      - img "Jetpack Compose"
+      - img "Android"
+      - img "JavaScript"
+      - img "Firebase"
+      - img "Gemini"
+      - img "GitHub Actions"
+      - heading "記事" [level=5]
+      - link "友達がいなくてAndroidアプリ開発が詰みそうになった件":
+        - /url: https://zenn.dev/shoji9x9/articles/aade67a51bc752
     - article "Qiita記事検索":
       - heading "Qiita記事検索" [level=4]
       - heading "URL" [level=5]

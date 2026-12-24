@@ -275,6 +275,38 @@ CSS（`index-Cp39JzXO.css` → `index-BhyCeWbR.css`）のハッシュが変わ�
 
 判断の宣言は設定 `intentional_diffs.may_change`「製作物・バッジの追加と削除（新側のみ）」「自己 PR の文言修正（新側のみ、Issue #210）」。
 
+### 基準の採り直し記録（2026-12-24 / Issue #272）
+
+製作物へ Android アプリ「バズリゴト」（`buzzrigoto`）を `recipe-box` の次へ追加し、バッジ 4 件（Kotlin・Android・Jetpack Compose・Gemini）を追加、
+`repositoryUrl` を任意項目へ変えた（ゴールデンデータセット version 6 → 7）。基準は両 slug の `new/local-dev/baseline-new/` と
+`noise-pass2/` を採り直した。採取ブラウザーが Playwright 1.65.0 / Chromium 158.0.8127.18 から 1.66.0 / 160.0.8195.19 へ
+変わっていたため、前回と同じく 2 段階で採取した（パス 1 は `origin/main`（`c269a5d`）の一時 worktree・ポート 5174、コミットしない）。
+
+| 対象                                     | 実施                                                                                                                                                                                                                                                                     |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `capture_conditions.browser`             | 両 slug を **`1.66.0` / `160.0.8195.19`** へ更新                                                                                                                                                                                                                         |
+| ブラウザー更新の影響（旧基準 → パス 1）  | `aria.txt` は一致。特性差は `static-page` desktop の geometry 1 件（`profile.decorative-image` の `x` が 283 → 283.40625）だけ。画素差は `static-page` の全画面で desktop **13,892** / mobile **12,053**（日本語の太字見出しに集中）、要素クロップ 12 枚と `lapras` は 0 |
+| 上の画素差の切り分け                     | `c269a5d` の同じページを Chromium 159.0.8154.6 と 160.0.8195.19 で撮り比べて再現した（159 と 160 の差は幅 1280px で 13,846・幅 390px で 12,005 画素、同じ版どうしは 0）。コンテンツや依存更新ではなくブラウザーの描画差                                                  |
+| 自己ノイズ                               | **特性差 0 件・画素差 0・aria 一致**（両 slug の desktop / mobile、`static-page` は hover / focus も）                                                                                                                                                                   |
+| `static-page` の全画面寸法（パス 1 → 2） | desktop 1280×9684 → **1280×10020**、mobile 390×18426 → **390×19182**。幅は不変                                                                                                                                                                                           |
+| aria スナップショット（パス 1 → 2）      | `static-page` の desktop / mobile とも +20 行 / -0 行。追加バッジ 4 件とバズリゴトのカードだけ                                                                                                                                                                           |
+| 特性差（`compareTraits`、パス 1 → 2）    | desktop 1456 件（missing 15・geometry 1441）/ mobile 463 件（missing 15・geometry 448）。hover・focus のクロップは全 12 枚で画素差 0。内訳は下表                                                                                                                         |
+| `lapras`（パス 1 → 2）                   | desktop / mobile とも**画素差 0・特性差 0・aria 一致**                                                                                                                                                                                                                   |
+| `metadata.json`                          | `traits.elements` を 230 → **245**。新側採取が順序込み完全一致（`toEqual`）で green                                                                                                                                                                                      |
+
+| 差分                                                                 | 実測値による説明                                                                                                          |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `kind: missing` 15 件                                                | 追加した要素（保有スキルのバッジ 4・バズリゴトのカード 11）そのもの                                                       |
+| 保有スキルのバッジを片側に含む geometry（desktop 1439 / mobile 443） | バッジの追加による折り返しで、横の順序と揃えが変わったもの                                                                |
+| それ以外の geometry（desktop 2 / mobile 5）                          | すべて `vertical` で、`page.main`・`section.artifacts` の高さが増えて中心が動き、中心付近の要素との上下関係が反転したもの |
+
+`network.json` の外部 URL の差は、両 slug とも追加したバッジ 4 件だけ。
+
+`preview` の `baseline-new` は、PR のデプロイ後に採り直す。
+
+判断の宣言は設定 `intentional_diffs.may_change`「製作物・バッジの追加（新側のみ、Issue #272）」
+「製作物カードの『リポジトリー』見出しの省略（新側のみ）」。
+
 ## 分解の変更履歴
 
 - 2026-07-28: 7 単位（`profile` / `badges` / `careers` / `artifacts` / `static-content` / `lapras` / `lapras-preview`）から
