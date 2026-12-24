@@ -4,7 +4,7 @@
 「現行の静的データ形式 → 新側の静的データ形式」の対応と意味論差を定める。`golden-dataset` の
 フェーズ B が写像設計と現新一致検証で読む。
 
-- 最終更新: 2026-08-04
+- 最終更新: 2026-12-24
 - 現行の形式: `shoji9x9/shoji9x9.github.io` の `services/*.ts`（TypeScript のオブジェクト・配列リテラル）
 - 論理データ（フェーズ A の正本）: `seed/data/*.json`
 - 新側の形式: `src/data/generated/*.json`（スキーマの正本は `src/data/types.ts`、写像の実装は `seed/phase-b.ts`）
@@ -108,6 +108,13 @@
 
 UI 上の意味は「記事が無ければカードの『記事』見出しごと描画しない」。宣言は
 `intentional_diffs.may_change`「製作物カードの『記事』見出しの省略（新側のみ）」。
+
+### 7. 製作物の `repositoryUrl` は任意項目
+
+論理データの `artifacts[].repositoryUrl` は任意。リポジトリーが非公開で、閲覧者が開くと 404 になる製作物は
+**キーごと持たない**（Issue #272）。写像と UI 上の意味は `article` と同じで、無ければカードの
+「リポジトリー」見出しごと描画しない。宣言は `intentional_diffs.may_change`
+「製作物カードの『リポジトリー』見出しの省略（新側のみ）」。
 
 ## 意図的差異の適用
 

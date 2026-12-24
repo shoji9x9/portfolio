@@ -103,6 +103,11 @@ const languageBadges = createImageBadges([
     "https://img.shields.io/badge/java-%23ED8B00.svg?style=for-the-badge&logo=openjdk&logoColor=white",
   ],
   [
+    "kotlin",
+    "Kotlin",
+    "https://img.shields.io/badge/Kotlin-%237F52FF.svg?style=for-the-badge&logo=kotlin&logoColor=white",
+  ],
+  [
     "cobol",
     "COBOL",
     "https://img.shields.io/badge/COBOL-ccc.svg?logo=cobol&color=1572B6&style=flat-square&logoColor=white",
@@ -178,6 +183,16 @@ const frameworkBadges = createImageBadges([
     "https://img.shields.io/badge/drupal-%230678BE.svg?style=for-the-badge&logo=drupal&logoColor=white",
   ],
   [
+    "android",
+    "Android",
+    "https://img.shields.io/badge/Android-%233DDC84.svg?style=for-the-badge&logo=android&logoColor=white",
+  ],
+  [
+    "jetpack-compose",
+    "Jetpack Compose",
+    "https://img.shields.io/badge/Jetpack%20Compose-%234285F4.svg?style=for-the-badge&logo=jetpackcompose&logoColor=white",
+  ],
+  [
     "firebase",
     "Firebase",
     "https://img.shields.io/badge/firebase-%23039BE5.svg?style=for-the-badge&logo=firebase",
@@ -241,6 +256,11 @@ const frameworkBadges = createImageBadges([
     "https://img.shields.io/badge/Figma-%23F24E1E.svg?style=for-the-badge&logo=figma&logoColor=white",
   ],
   ["openai", "OpenAI", "https://img.shields.io/badge/OpenAI-%23412991.svg?style=for-the-badge"],
+  [
+    "gemini",
+    "Gemini",
+    "https://img.shields.io/badge/Gemini-%238E75B2.svg?style=for-the-badge&logo=googlegemini&logoColor=white",
+  ],
   [
     "github-actions",
     // 現行アプリの実値（`frameworkBadges` のキー = img の alt）。上の "Github" と同じ理由で正規化しない。
@@ -561,6 +581,8 @@ export const goldenDataset = {
   artifacts: [
     // `portfolio` と `recipe-box` は記事を書いていないため `article` を持たない。任意項目であり、無いときはカードの
     // 「記事」見出しごと描画しない（`src/components/portfolio/ArtifactSection.tsx`）。
+    // `buzzrigoto` はリポジトリーが非公開（閲覧者が開くと 404）のため `repositoryUrl` を持たない。
+    // これも任意項目で、無いときは「リポジトリー」見出しごと描画しない。
     {
       id: "portfolio",
       title: "ポートフォリオ（このページ）",
@@ -591,6 +613,24 @@ export const goldenDataset = {
         "SQLite",
         "Vitest",
         "Cloudflare",
+        "GithubActions",
+      ],
+    },
+    {
+      id: "buzzrigoto",
+      title: "バズリゴト",
+      url: "https://play.google.com/store/apps/details?id=io.github.shoji9x9.quipcam",
+      article: {
+        title: "友達がいなくてAndroidアプリ開発が詰みそうになった件",
+        url: "https://zenn.dev/shoji9x9/articles/aade67a51bc752",
+      },
+      techStack: [
+        "Kotlin",
+        "Jetpack Compose",
+        "Android",
+        "JavaScript",
+        "Firebase",
+        "Gemini",
         "GithubActions",
       ],
     },

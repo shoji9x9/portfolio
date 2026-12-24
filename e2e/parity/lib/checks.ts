@@ -10,7 +10,7 @@ import type { Locator, Page } from "@playwright/test";
 
 import { expect } from "@playwright/test";
 
-import { allProjects, badgeByLabel, dataset } from "./dataset";
+import { allProjects, artifactLinks, badgeByLabel, dataset } from "./dataset";
 import { expectedBadgeImageSrc, expectedBadgeLabel } from "./intentional-diffs";
 import { enterState, tabThrough } from "./interactions";
 import { sectionNameOptions } from "./locator-map/names";
@@ -211,32 +211,23 @@ export async function checkArtifactCard(
   const card = containers.artifactCard(artifact.id);
   await expect(card, "製作物カードが一意に解決しない").toHaveCount(1);
 
-  // 記事を持たない製作物は「記事」見出しごと出ない。見出しの並びを期待値にすることで
+  // リポジトリー・記事を持たない製作物は、それぞれの見出しごと出ない。見出しの並びを期待値にすることで
   // 「見出しだけ残ってリンクが無い」状態も落ちる。
   await expect(card.getByRole("heading", { level: 5 })).toHaveText([
     "URL",
-    "リポジトリー",
+    ...(artifact.repositoryUrl === undefined ? [] : ["リポジトリー"]),
     "技術スタック",
     ...(artifact.article === undefined ? [] : ["記事"]),
   ]);
 
   // リンクは「表示文言」と「リンク先」の両方が仕様。
-  await expectAccessibleNamesInOrder(card.getByRole("link"), [
-    artifact.url,
-    artifact.repositoryUrl,
-    ...(artifact.article === undefined ? [] : [artifact.article.title]),
-  ]);
-  await expect(card.getByRole("link", { name: artifact.url, exact: true })).toHaveAttribute(
-    "href",
-    artifact.url,
+  const links = artifactLinks(artifact);
+  await expectAccessibleNamesInOrder(
+    card.getByRole("link"),
+    links.map(({ name }) => name),
   );
-  await expect(
-    card.getByRole("link", { name: artifact.repositoryUrl, exact: true }),
-  ).toHaveAttribute("href", artifact.repositoryUrl);
-  if (artifact.article !== undefined) {
-    await expect(
-      card.getByRole("link", { name: artifact.article.title, exact: true }),
-    ).toHaveAttribute("href", artifact.article.url);
+  for (const { name, href } of links) {
+    await expect(card.getByRole("link", { name, exact: true })).toHaveAttribute("href", href);
   }
 
   const badges = artifact.techStack.map((label) => badgeByLabel(label));
@@ -562,11 +553,7 @@ export async function checkTabOrder(page: Page): Promise<void> {
   const expectedOrder = [
     // アカウントバッジの表示名は意図的差異の対象（新側のみ綴りが変わる）。side ごとの期待値を使う。
     ...dataset.badges.account.map((badge) => expectedBadgeLabel(badge)),
-    ...dataset.artifacts.flatMap((artifact) => [
-      artifact.url,
-      artifact.repositoryUrl,
-      ...(artifact.article === undefined ? [] : [artifact.article.title]),
-    ]),
+    ...dataset.artifacts.flatMap((artifact) => artifactLinks(artifact).map(({ name }) => name)),
     dataset.staticContent.desiredWorkTitle,
   ];
 

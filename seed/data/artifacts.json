@@ -33,6 +33,24 @@
     ]
   },
   {
+    "id": "buzzrigoto",
+    "title": "バズリゴト",
+    "url": "https://play.google.com/store/apps/details?id=io.github.shoji9x9.quipcam",
+    "article": {
+      "title": "友達がいなくてAndroidアプリ開発が詰みそうになった件",
+      "url": "https://zenn.dev/shoji9x9/articles/aade67a51bc752"
+    },
+    "techStack": [
+      "Kotlin",
+      "Jetpack Compose",
+      "Android",
+      "JavaScript",
+      "Firebase",
+      "Gemini",
+      "GithubActions"
+    ]
+  },
+  {
     "id": "qiita-search",
     "title": "Qiita記事検索",
     "url": "https://search-components-mui.vercel.app/",

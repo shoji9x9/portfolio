@@ -27,10 +27,16 @@ export type Artifact = {
   id: string;
   title: string;
   url: string;
-  repositoryUrl: string;
+  /** ソースコードの公開先。非公開の製作物は持たない（カードの「リポジトリー」見出しごと出ない）。 */
+  repositoryUrl?: string;
   /** 紹介記事。書いていない製作物は持たない（カードの「記事」見出しごと出ない）。 */
   article?: { title: string; url: string };
   techStack: string[];
+};
+type ArtifactLink = {
+  key: "url-link" | "repository-link" | "article-link";
+  name: string;
+  href: string;
 };
 export type StaticContent = {
   selfPromotion: string[];
@@ -118,13 +124,26 @@ function isArtifact(value: unknown): value is Artifact {
     typeof value["id"] === "string" &&
     typeof value["title"] === "string" &&
     typeof value["url"] === "string" &&
-    typeof value["repositoryUrl"] === "string" &&
+    (value["repositoryUrl"] === undefined || typeof value["repositoryUrl"] === "string") &&
     (article === undefined ||
       (isRecord(article) &&
         typeof article["title"] === "string" &&
         typeof article["url"] === "string")) &&
     isStringArray(value["techStack"])
   );
+}
+
+/** 製作物カードが持つリンクを表示順に返す。リポジトリー・記事は、持つ製作物でだけ含める。 */
+export function artifactLinks({ url, repositoryUrl, article }: Artifact): ArtifactLink[] {
+  return [
+    { key: "url-link", name: url, href: url },
+    ...(repositoryUrl === undefined
+      ? []
+      : [{ key: "repository-link" as const, name: repositoryUrl, href: repositoryUrl }]),
+    ...(article === undefined
+      ? []
+      : [{ key: "article-link" as const, name: article.title, href: article.url }]),
+  ];
 }
 
 function loadProfile(): ProfileEntry[] {
@@ -226,7 +245,7 @@ export const dataset = {
   lapras: loadLapras(),
 } as const;
 
-/** 職務経歴を「会社をまたいだ 6 プロジェクト」として平坦化する（論理名の生成に使う）。 */
+/** 職務経歴を「会社をまたいだプロジェクトの並び」として平坦化する（論理名の生成に使う）。 */
 export const allProjects: { career: Career; project: Project }[] = dataset.careers.flatMap(
   (career) => career.projects.map((project) => ({ career, project })),
 );

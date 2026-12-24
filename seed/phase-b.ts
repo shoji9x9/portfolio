@@ -105,13 +105,13 @@ function mapCareers() {
 }
 
 function mapArtifacts() {
-  // `article` は任意項目。無い製作物ではキーごと落とす（論理データと同じ形にするため、
+  // `repositoryUrl` と `article` は任意項目。無い製作物ではキーごと落とす（論理データと同じ形にするため、
   // `undefined` を持つキーを作らない）。
   return goldenDataset.artifacts.map((artifact) => ({
     id: artifact.id,
     title: artifact.title,
     url: artifact.url,
-    repositoryUrl: artifact.repositoryUrl,
+    ...("repositoryUrl" in artifact ? { repositoryUrl: artifact.repositoryUrl } : {}),
     ...("article" in artifact
       ? { article: { title: artifact.article.title, url: artifact.article.url } }
       : {}),

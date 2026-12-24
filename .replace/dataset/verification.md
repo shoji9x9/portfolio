@@ -1,8 +1,8 @@
 # 検証レポート（verification）
 
-- version: 6
+- version: 7
 - mode: `static`
-- 最終更新: 2026-11-17T11:35:00+09:00
+- 最終更新: 2026-12-24T17:09:00+09:00
 
 ## フェーズ A（正本フェーズ）
 
@@ -11,15 +11,15 @@ version 3 で論理データの役割が「現行の忠実な再現」から「�
 そのため「現行ソースとの照合」「現行実 DOM との照合」は version 2 までの検査であり、
 version 3 以降は**実施していない**（現行サイトを追従させないため、実施しても不一致になるのが正しい）。
 
-### 整合性（version 6 / 2026-11-17）
+### 整合性（version 7 / 2026-12-24）
 
 | 検査         | 結果                                                                                                                            |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------- |
-| 安定 ID      | 63 個の ID が一意で、`^[a-z0-9-]+$` に一致（`seed/golden-dataset.ts` の `verifyGoldenDataset`）                                 |
-| 件数         | profile 4、account badges 5、language badges 8、framework badges 29、careers 2、projects 11、artifacts 4、自己 PR 4、資格分類 4 |
+| 安定 ID      | 68 個の ID が一意で、`^[a-z0-9-]+$` に一致（`seed/golden-dataset.ts` の `verifyGoldenDataset`）                                 |
+| 件数         | profile 4、account badges 5、language badges 9、framework badges 32、careers 2、projects 11、artifacts 5、自己 PR 4、資格分類 4 |
 | 形式妥当性   | 生成した 6 ファイルがすべて JSON として読み戻せ、末尾が改行で終わる（`seed/golden-dataset.test.ts`）                            |
 | 参照整合     | 外部キーは存在しない。技術スタックの表示名はすべてバッジへ解決できる（解決できなければ写像が失敗する）                          |
-| 決定性       | `pnpm exec tsx seed/golden-dataset.ts` が固定 fingerprint `8f9e04ad` を出力（version 5 は `081947dd`）                          |
+| 決定性       | `pnpm exec tsx seed/golden-dataset.ts` が固定 fingerprint `23eb0ca5` を出力（version 6 は `8f9e04ad`）                          |
 | 冪等性       | 連続 2 回実行して生成物・fingerprint が一致（削除 → 生成のため実行前の状態に依らない）                                          |
 | 書き込み範囲 | 生成・削除はすべて `seed/data/` 配下。配下外を指すパスはツールが例外で停止する                                                  |
 
@@ -131,6 +131,21 @@ version 6（製作物 `recipe-box` とバッジ 7 件を追加、バッジ `reco
 | 再生成し忘れの検出                              | `pnpm test`（79 件）が green                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | target が実際にゴールデンデータを配信しているか | `local-dev`（<http://localhost:5173>）に対しパリティスイート `--project=new` の **56 件が green**（追加した製作物 `recipe-box` のカード検査 1 件、Rust バッジを含む外部画像の描画を含む）                                                                                                                                                                                                                                                                                                                                                 |
 | 論理名カタログ                                  | `.replace/parity/static-page/metadata.json` の `traits.elements` へバッジ 7 件・追加カードの 13 件・既存の案件と製作物への Vitest / Playwright の 10 件・5 案件の技術スタックの補完 17 件を挿入し、`recoil` の 2 件と `freelance-design-system` の AWS の 1 件を削除して 186 → 230。採取ブラウザーを Playwright 1.65.0 へ更新して `local-dev` の `baseline-new` を採り直し、`static-page` の新側採取が順序込み完全一致（`toEqual`）で green（詳細は [`../features.md`](../features.md)「基準の採り直し記録（2026-11-17 / Issue #210）」） |
+
+### `static-page` / `lapras` × `local-dev`（2026-12-24 / version 7）
+
+version 7（製作物 `buzzrigoto` とバッジ 4 件を追加、`repositoryUrl` を任意項目へ変更）を再生成し、`local-dev` に対して検証した。
+写像規則の変更は「`repositoryUrl` が無い製作物ではキーごと落とす」の 1 点で、宣言済み意図的差異（3 件）は変えていない。
+
+| 検査                                            | 結果                                                                                                                                                                                                                                                                                                                                                                            |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 決定性                                          | `pnpm exec tsx seed/golden-dataset.ts` が fingerprint `23eb0ca5` を出力                                                                                                                                                                                                                                                                                                         |
+| 現新一致                                        | `pnpm exec tsx seed/phase-b.ts` が `declaredDiffs: 3` で成功。宣言外の差 0 件                                                                                                                                                                                                                                                                                                   |
+| 再生成し忘れの検出                              | `pnpm test`（169 件）が green                                                                                                                                                                                                                                                                                                                                                   |
+| target が実際にゴールデンデータを配信しているか | `local-dev`（<http://localhost:5173>）に対しパリティスイート `--project=new` の **57 件が green**（Playwright 1.66.0。`buzzrigoto` のカード検査を含む）                                                                                                                                                                                                                         |
+| 既存カードの不変                                | 既存 4 件のカードの `outerHTML` と寸法が、本番（<https://shoji9x9.pages.dev/>、version 6）と幅 1280px / 390px で一致                                                                                                                                                                                                                                                            |
+| 「リポジトリー」見出しの検査の強度              | 見出しを常に描画する故障を注入し、`src/App.test.tsx` とパリティスイートの `buzzrigoto` の検査が落ちることを確認                                                                                                                                                                                                                                                                 |
+| 論理名カタログ                                  | `.replace/parity/static-page/metadata.json` の `traits.elements` へバッジ 4 件・追加カードの 11 件を挿入して 230 → 245（`element_count` も同じ）。`logicalEntries()` の生成順と完全一致。採取ブラウザーを Playwright 1.66.0 へ更新して `local-dev` の `baseline-new` を採り直した（詳細は [`../features.md`](../features.md)「基準の採り直し記録（2026-12-24 / Issue #272）」） |
 
 ### 意図的差異（写像で適用したもの）
 
