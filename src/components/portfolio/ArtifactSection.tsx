@@ -33,10 +33,13 @@ function ArtifactCard({ artifact }: { artifact: Artifact }) {
         <TextLink href={artifact.url}>{artifact.url}</TextLink>
       </div>
 
-      <div className="mb-4 ml-2">
-        <CardHeading>リポジトリー</CardHeading>
-        <TextLink href={artifact.repositoryUrl}>{artifact.repositoryUrl}</TextLink>
-      </div>
+      {/* リポジトリーが非公開の製作物では、リンクだけでなく「リポジトリー」見出しごと描画しない。 */}
+      {artifact.repositoryUrl === undefined ? null : (
+        <div className="mb-4 ml-2">
+          <CardHeading>リポジトリー</CardHeading>
+          <TextLink href={artifact.repositoryUrl}>{artifact.repositoryUrl}</TextLink>
+        </div>
+      )}
 
       <div className="mb-4 ml-2">
         <CardHeading>技術スタック</CardHeading>

@@ -3,7 +3,7 @@
 // ゴールデンデータセットのフェーズ B が、フェーズ A の論理データ（`seed/data/`）をこの形式へ
 // 写像して `src/data/*.json` を生成する。アプリはここで定義した型を通してのみデータを読む。
 //
-// 論理データ（件数・安定 ID・表示順）は現行と同一で、宣言済みの意図的差異だけが値として異なる
+// 件数・安定 ID・表示順は論理データと同一で、宣言済みの意図的差異だけが値として異なる
 // （`intentional_diffs.may_change` の「GitHub の綴りの是正（新側のみ）」）。
 
 /** プロフィール表の 1 行。 */
@@ -63,7 +63,8 @@ export type Artifact = {
   id: string;
   title: string;
   url: string;
-  repositoryUrl: string;
+  /** ソースコードの公開先。非公開の製作物では持たず、カードの「リポジトリー」見出しごと描画しない。 */
+  repositoryUrl?: string;
   /** 紹介記事。書いていない製作物では持たず、カードの「記事」見出しごと描画しない。 */
   article?: {
     title: string;

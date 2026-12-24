@@ -68,6 +68,11 @@
       "imageSrc": "https://img.shields.io/badge/java-%23ED8B00.svg?style=for-the-badge&logo=openjdk&logoColor=white"
     },
     {
+      "id": "kotlin",
+      "label": "Kotlin",
+      "imageSrc": "https://img.shields.io/badge/Kotlin-%237F52FF.svg?style=for-the-badge&logo=kotlin&logoColor=white"
+    },
+    {
       "id": "cobol",
       "label": "COBOL",
       "imageSrc": "https://img.shields.io/badge/COBOL-ccc.svg?logo=cobol&color=1572B6&style=flat-square&logoColor=white"
@@ -145,6 +150,16 @@
       "imageSrc": "https://img.shields.io/badge/drupal-%230678BE.svg?style=for-the-badge&logo=drupal&logoColor=white"
     },
     {
+      "id": "android",
+      "label": "Android",
+      "imageSrc": "https://img.shields.io/badge/Android-%233DDC84.svg?style=for-the-badge&logo=android&logoColor=white"
+    },
+    {
+      "id": "jetpack-compose",
+      "label": "Jetpack Compose",
+      "imageSrc": "https://img.shields.io/badge/Jetpack%20Compose-%234285F4.svg?style=for-the-badge&logo=jetpackcompose&logoColor=white"
+    },
+    {
       "id": "firebase",
       "label": "Firebase",
       "imageSrc": "https://img.shields.io/badge/firebase-%23039BE5.svg?style=for-the-badge&logo=firebase"
@@ -213,6 +228,11 @@
       "id": "openai",
       "label": "OpenAI",
       "imageSrc": "https://img.shields.io/badge/OpenAI-%23412991.svg?style=for-the-badge"
+    },
+    {
+      "id": "gemini",
+      "label": "Gemini",
+      "imageSrc": "https://img.shields.io/badge/Gemini-%238E75B2.svg?style=for-the-badge&logo=googlegemini&logoColor=white"
     },
     {
       "id": "github-actions",

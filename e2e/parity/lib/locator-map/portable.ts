@@ -10,7 +10,7 @@
 import type { ContainerLocators, SectionId } from "./types";
 import type { Locator } from "@playwright/test";
 
-import { allProjects, badgeByLabel, dataset } from "../dataset";
+import { allProjects, artifactLinks, badgeByLabel, dataset } from "../dataset";
 import { expectedBadgeLabel } from "../intentional-diffs";
 import { SECTION_HEADING_TEXT } from "./names";
 
@@ -180,21 +180,10 @@ export function logicalEntries(containers: ContainerLocators): LogicalEntry[] {
       `artifacts.card.${artifact.id}.heading`,
       card.getByRole("heading", { level: 4, name: artifact.title, exact: true }),
     );
-    add(
-      `artifacts.card.${artifact.id}.url-link`,
-      card.getByRole("link", { name: artifact.url, exact: true }),
-    );
-    add(
-      `artifacts.card.${artifact.id}.repository-link`,
-      card.getByRole("link", { name: artifact.repositoryUrl, exact: true }),
-    );
-    // 記事を持たない製作物には記事リンクの論理名を作らない（存在しない要素の論理名を
+    // リポジトリー・記事を持たない製作物には、そのリンクの論理名を作らない（存在しない要素の論理名を
     // カタログへ入れると、採取・照合が「見つからない要素」として毎回落ちる）。
-    if (artifact.article !== undefined) {
-      add(
-        `artifacts.card.${artifact.id}.article-link`,
-        card.getByRole("link", { name: artifact.article.title, exact: true }),
-      );
+    for (const { key, name } of artifactLinks(artifact)) {
+      add(`artifacts.card.${artifact.id}.${key}`, card.getByRole("link", { name, exact: true }));
     }
     for (const label of artifact.techStack) {
       const badge = badgeByLabel(label);

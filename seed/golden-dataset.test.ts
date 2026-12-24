@@ -12,15 +12,15 @@ import {
 describe("静的ゴールデンデータセット", () => {
   it("安定 ID、表示順、件数を検証する", () => {
     expect(verifyGoldenDataset()).toEqual({
-      fingerprint: "8f9e04ad",
+      fingerprint: "23eb0ca5",
       counts: {
         profile: 4,
         accountBadges: 5,
-        languageBadges: 8,
-        frameworkBadges: 29,
+        languageBadges: 9,
+        frameworkBadges: 32,
         careers: 2,
         projects: 11,
-        artifacts: 4,
+        artifacts: 5,
         selfPromotion: 4,
         qualificationGroups: 4,
       },
@@ -28,6 +28,7 @@ describe("静的ゴールデンデータセット", () => {
     expect(goldenDataset.artifacts.map((artifact) => artifact.id)).toEqual([
       "portfolio",
       "recipe-box",
+      "buzzrigoto",
       "qiita-search",
       "memo-app",
     ]);

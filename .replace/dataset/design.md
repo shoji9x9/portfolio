@@ -1,24 +1,24 @@
 # データ設計（design）
 
-- version: 6
+- version: 7
 - mode: `static`（設定の `dataset_mode`。実体はリポジトリ内の静的データ）
 - base_time: 該当なし（時刻に依存する静的データはない）
-- 最終更新: 2026-11-17T11:35:00+09:00
+- 最終更新: 2026-12-24T17:09:00+09:00
 - 現行ソース: なし（version 3 で「現行の再現」から「ポートフォリオの正本」へ役割が変わった。
   version 2 までの出所は `shoji9x9/shoji9x9.github.io` の `b10b54a489fbac94f7bf8beef1a005ffe19ee791`）
 
 ## 対象リソース
 
-| リソース                | features.md の機能 |                  件数 | 生成先                | 安定 ID と表示順                                              |
-| ----------------------- | ------------------ | --------------------: | --------------------- | ------------------------------------------------------------- |
-| プロフィール            | `static-page`      |                     4 | `profile.json`        | `occupation` から `education` の順                            |
-| アカウントバッジ        | `static-page`      |                     5 | `badges.json`         | 現行オブジェクトの定義順                                      |
-| 言語バッジ              | `static-page`      |                     8 | `badges.json`         | 現行オブジェクトの定義順（`rust` は `typescript` の次へ挿入） |
-| フレームワーク等バッジ  | `static-page`      |                    29 | `badges.json`         | 定義順（新規は用途の近い位置へ挿入）                          |
-| 職務経歴                | `static-page`      | 2 社・11 プロジェクト | `careers.json`        | `freelance`、`toyota` と各社内で開始日の降順                  |
-| 製作物                  | `static-page`      |                     4 | `artifacts.json`      | `portfolio`、`recipe-box`、`qiita-search`、`memo-app`         |
-| 自己 PR・資格・希望条件 | `static-page`      |               4・4・1 | `static-content.json` | ページ内の記述順                                              |
-| LAPRAS                  | `lapras`           |                 1 URL | `lapras.json`         | `publicUrl` のみ。プレビュー本文は gap                        |
+| リソース                | features.md の機能 |                  件数 | 生成先                | 安定 ID と表示順                                                                  |
+| ----------------------- | ------------------ | --------------------: | --------------------- | --------------------------------------------------------------------------------- |
+| プロフィール            | `static-page`      |                     4 | `profile.json`        | `occupation` から `education` の順                                                |
+| アカウントバッジ        | `static-page`      |                     5 | `badges.json`         | 現行オブジェクトの定義順                                                          |
+| 言語バッジ              | `static-page`      |                     9 | `badges.json`         | 現行オブジェクトの定義順（`rust` は `typescript`、`kotlin` は `java` の次へ挿入） |
+| フレームワーク等バッジ  | `static-page`      |                    32 | `badges.json`         | 定義順（新規は用途の近い位置へ挿入）                                              |
+| 職務経歴                | `static-page`      | 2 社・11 プロジェクト | `careers.json`        | `freelance`、`toyota` と各社内で開始日の降順                                      |
+| 製作物                  | `static-page`      |                     5 | `artifacts.json`      | `portfolio`、`recipe-box`、`buzzrigoto`、`qiita-search`、`memo-app`               |
+| 自己 PR・資格・希望条件 | `static-page`      |               4・4・1 | `static-content.json` | ページ内の記述順                                                                  |
+| LAPRAS                  | `lapras`           |                 1 URL | `lapras.json`         | `publicUrl` のみ。プレビュー本文は gap                                            |
 
 DB・テーブル・外部キーは存在しない。投入先は `dataset_static_paths`（`seed/data/`）で、`seed/golden-dataset.ts` が
 検証 → 削除 → 生成の順に実行する（検証に落ちる論理データを生成先へ書き出さないため）。生成物はキー順・インデント・末尾改行を固定した JSON で、
@@ -29,13 +29,13 @@ DB・テーブル・外部キーは存在しない。投入先は `dataset_stati
 
 ## 含めたエッジケース
 
-| 観点               | 対応                                                                     |
-| ------------------ | ------------------------------------------------------------------------ |
-| 空の技術スタック   | `toyota-rideshare` の空配列                                              |
-| 任意項目           | 技術スタックの `comment` の有無、製作物の `article` の有無               |
-| 長い日本語テキスト | 職務・自己 PR・資格・製作物の原文を保持                                  |
-| 数値の幅           | チーム人数 1、2、3、4、5、10、15、20、30、50 を保持                      |
-| 表示順             | 配列またはオブジェクトの定義順で固定（正本は本ファイルの対象リソース表） |
+| 観点               | 対応                                                                        |
+| ------------------ | --------------------------------------------------------------------------- |
+| 空の技術スタック   | `toyota-rideshare` の空配列                                                 |
+| 任意項目           | 技術スタックの `comment` の有無、製作物の `article`・`repositoryUrl` の有無 |
+| 長い日本語テキスト | 職務・自己 PR・資格・製作物の原文を保持                                     |
+| 数値の幅           | チーム人数 1、2、3、4、5、10、15、20、30、50 を保持                         |
+| 表示順             | 配列またはオブジェクトの定義順で固定（正本は本ファイルの対象リソース表）    |
 
 ## 未カバーの領域と理由
 
@@ -52,6 +52,16 @@ DB・テーブル・外部キーは存在しない。投入先は `dataset_stati
 - ID は表示文言ではなく、英小文字・数字・ハイフンだけの固定値にした。
 
 ## 内容更新の履歴
+
+- 2026-12-24（version 6 → 7、Issue #272）: 製作物へ Android アプリ `buzzrigoto`（バズリゴト）を `recipe-box` の次へ追加した
+  （4 → 5 件）。記事を持ち、リポジトリーは非公開のため `repositoryUrl` を任意項目へ変えてキーごと持たせない。
+  技術スタックは Kotlin・Jetpack Compose・Android・JavaScript・Firebase・Gemini・GitHub Actions。アプリの依存の定義
+  （Gradle の version catalog、Cloud Functions の `package.json`、`.github/workflows/`）で確認した。
+  JavaScript は Cloud Functions の実装言語。言語バッジ `kotlin` を `java` の次へ（8 → 9 件）、フレームワーク等バッジ
+  `android`・`jetpack-compose` を `drupal` の次、`gemini` を `openai` の次へ追加した（29 → 32 件）。
+  追加したバッジは保有スキルにも表示される。fingerprint は `8f9e04ad` → `23eb0ca5`。
+  宣言は設定の `intentional_diffs.may_change`「製作物・バッジの追加（新側のみ、Issue #272）」と
+  「製作物カードの『リポジトリー』見出しの省略（新側のみ）」。
 
 - 2026-11-17（version 5 → 6、Issue #210）: 製作物へ `recipe-box`（レシピ帳）を `portfolio` の次へ追加した
   （3 → 4 件、記事なし）。技術スタックは Rust・Axum・htmx・JavaScript・TypeScript・SQLite・Vitest・Cloudflare・GitHub Actions。

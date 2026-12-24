@@ -1,18 +1,18 @@
 {
-  "version": 6,
+  "version": 7,
   "mode": "static",
   "base_time": null,
-  "generated_at": "2026-11-17T11:35:00+09:00",
+  "generated_at": "2026-12-24T17:09:00+09:00",
   "current": {
     "target": null,
     "commit": "none",
     "seeded_at": null,
-    "fingerprint": "8f9e04ad",
-    "verified_at": "2026-11-17T11:35:00+09:00"
+    "fingerprint": "23eb0ca5",
+    "verified_at": "2026-12-24T17:09:00+09:00"
   },
   "run": {
     "agent": "Claude Code",
-    "model": "Opus 5.5 (1M context)",
+    "model": "Opus 5.6",
     "effort": "標準",
     "skill_version": "golden-dataset v1.34.0"
   },
@@ -24,16 +24,16 @@
   "phase_b": {
     "static-page": {
       "local-dev": {
-        "dataset_version": 6,
-        "seeded_at": "2026-11-17T11:35:00+09:00",
-        "verified_at": "2026-11-17T11:35:00+09:00"
+        "dataset_version": 7,
+        "seeded_at": "2026-12-24T17:09:00+09:00",
+        "verified_at": "2026-12-24T17:09:00+09:00"
       }
     },
     "lapras": {
       "local-dev": {
-        "dataset_version": 6,
-        "seeded_at": "2026-11-17T11:35:00+09:00",
-        "verified_at": "2026-11-17T11:35:00+09:00"
+        "dataset_version": 7,
+        "seeded_at": "2026-12-24T17:09:00+09:00",
+        "verified_at": "2026-12-24T17:09:00+09:00"
       }
     }
   }
