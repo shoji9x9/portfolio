@@ -78,8 +78,8 @@ export function runScript(
   return { ...res, out: `${res.stdout}${res.stderr}` };
 }
 
-/** PATH にある name を探し、bin に同じ名前のリンクを置く（pathWithOnlyBash の bin に、要るコマンドを足す）。 */
-export function linkCommand(bin: string, name: string) {
+/** PATH にある name を探し、bin に同じ名前のリンクを置く。 */
+function linkCommand(bin: string, name: string) {
   const dirs = (process.env["PATH"] ?? "").split(delimiter);
   const found = dirs.map((dir) => join(dir, name)).find((path) => existsSync(path));
   if (found === undefined) throw new Error(`PATH に ${name} が無い`);
